@@ -39,7 +39,7 @@ In **Vercel Dashboard → Project Settings → General**:
 - **Build Command:** *(leave empty)*
 - **Output Directory:** *(leave empty)*
 - **Install Command:** `npm install` (default)
-- **Node.js Version:** `22.x`
+- **Node.js Version:** `26.x`
 
 ### 2. Provision a Persistent PostgreSQL Database
 Vercel serverless functions have an ephemeral/read-only bundle filesystem, so local SQLite cannot persist in production. Connect a managed PostgreSQL database (for example **Neon**, **Supabase**, or **Vercel Postgres** via Vercel Integrations).
