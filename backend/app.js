@@ -780,9 +780,20 @@ async function handleRequest(req, res) {
       return sendJson(res, 404, { error: "Admin API endpoint not found." });
     }
 
-    // 8. Admin Dashboard UI
-    if (pathname === "/admin" || pathname === "/admin/") {
-      return await serveFileSafe(res, ADMIN_ROOT, "index.html", true);
+    // 8. Admin Dashboard UI (literal path.join(__dirname, ...) lets Vercel NFT bundle files without vercel.json functions block)
+    if (pathname === "/admin" || pathname === "/admin/" || pathname === "/admin/index.html") {
+      const data = await fs.promises.readFile(path.join(__dirname, "admin", "index.html"));
+      setSecurityHeaders(res, true);
+      res.writeHead(200, { "Content-Type": MIME_TYPES[".html"] });
+      res.end(data);
+      return;
+    }
+    if (pathname === "/admin/admin.js") {
+      const data = await fs.promises.readFile(path.join(__dirname, "admin", "admin.js"));
+      setSecurityHeaders(res, true);
+      res.writeHead(200, { "Content-Type": MIME_TYPES[".js"] });
+      res.end(data);
+      return;
     }
     if (pathname.startsWith("/admin/")) {
       return await serveFileSafe(res, ADMIN_ROOT, pathname.slice("/admin/".length), true);

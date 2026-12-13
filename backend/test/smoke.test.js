@@ -88,6 +88,9 @@ test("Vercel serverless entrypoint handles rewritten routes and degrades gracefu
     const adminPageRes = await fetch(`http://127.0.0.1:${port}/api/index?__route=/admin`);
     assert.equal(adminPageRes.status, 200);
 
+    const adminJsRes = await fetch(`http://127.0.0.1:${port}/api/index?__route=/admin/admin.js`);
+    assert.equal(adminJsRes.status, 200);
+
     const blockedBackendRes = await fetch(`http://127.0.0.1:${port}/api/index?__route=/backend/db.js`);
     assert.equal(blockedBackendRes.status, 404);
   } finally {
