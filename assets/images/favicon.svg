@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="favBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1769AA" />
+      <stop offset="100%" stop-color="#0B2545" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#favBlueGrad)" />
+  <!-- Crisp heart silhouette -->
+  <path d="M32 52.5 C30 51 12 38.8 12 24.8 C12 17.5 17.6 12.2 24.2 12.2 C28.1 12.2 30.8 14.3 32 17 C33.2 14.3 35.9 12.2 39.8 12.2 C46.4 12.2 52 17.5 52 24.8 C52 38.8 34 51 32 52.5 Z"
+        fill="#FFFFFF" />
+  <!-- Two supporting figures inside heart -->
+  <circle cx="24.5" cy="25" r="3.4" fill="#123B66" />
+  <circle cx="39.5" cy="25.5" r="3.2" fill="#1769AA" />
+  <path d="M18 37.5 C18 31.8 21.5 29.5 25.5 29.5 C28.8 29.5 31 31.5 32.8 34.2 L30.2 37.5 C28.6 35.2 26.8 34.2 24.8 34.4 C22.9 34.6 22 36.2 22 39.2 L22 41.2 C19.5 39.8 18 38.6 18 37.5 Z"
+        fill="#123B66" />
+  <path d="M46 37.5 C46 32.2 42.8 29.8 39 29.8 C35.8 29.8 33.4 31.8 31.2 35 L29.2 38 L31.6 40.8 C33.5 38.2 35.4 34.8 38.8 34.5 C40.8 34.3 42 36 42 39 L42 41.2 C44.5 39.8 46 38.6 46 37.5 Z"
+        fill="#1769AA" />
+  <!-- Subtle medical cross at top notch -->
+  <rect x="30.2" y="9" width="3.6" height="9" rx="1.8" fill="#EAF4FC" />
+  <rect x="27.5" y="11.7" width="9" height="3.6" rx="1.8" fill="#EAF4FC" />
+</svg>

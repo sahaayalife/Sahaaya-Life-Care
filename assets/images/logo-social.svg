@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="socialLogoTitle">
+  <title id="socialLogoTitle">Sahaaya Life Care Official Emblem</title>
+  <defs>
+    <radialGradient id="socialBlueBg" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#1769AA" />
+      <stop offset="100%" stop-color="#0B2545" />
+    </radialGradient>
+    <linearGradient id="badgeFaceBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#EAF4FC" />
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="96" fill="url(#socialBlueBg)" />
+  <circle cx="256" cy="214" r="144" fill="url(#badgeFaceBlue)" />
+  <circle cx="256" cy="214" r="134" fill="none" stroke="#1769AA" stroke-opacity="0.24" stroke-width="3" />
+
+  <!-- Outer navy heart -->
+  <path d="M256 322
+           C246.5 314.5, 157 256, 157 188
+           C157 152, 185 126, 217 126
+           C236 126, 250 136, 256 149.5
+           C262 136, 276 126, 295 126
+           C327 126, 355 152, 355 188
+           C355 256, 265.5 314.5, 256 322 Z"
+        fill="#123B66" />
+
+  <!-- Inner white heart -->
+  <path d="M256 303
+           C248 296, 174 245, 174 189
+           C174 162, 194.5 142.5, 217.5 142.5
+           C234 142.5, 247 152.5, 256 167.5
+           C265 152.5, 278 142.5, 294.5 142.5
+           C317.5 142.5, 338 162, 338 189
+           C338 245, 264 296, 256 303 Z"
+        fill="#FFFFFF" />
+
+  <!-- Subtle healthcare cross -->
+  <rect x="248.5" y="111" width="15" height="40" rx="7.5" fill="#1769AA" />
+  <rect x="236" y="123.5" width="40" height="15" rx="7.5" fill="#1769AA" />
+  <rect x="251.5" y="114.5" width="9" height="33" rx="4.5" fill="#FFFFFF" />
+  <rect x="239.5" y="126.5" width="33" height="9" rx="4.5" fill="#FFFFFF" />
+
+  <!-- Supporting figures -->
+  <circle cx="220" cy="184" r="16" fill="#123B66" />
+  <path d="M190 239 C190 215, 204 205, 222 205 C238 205, 249 215, 258 228 L246 242 C240 233, 232 228, 224 228 C216 228, 211 235, 211 247 L211 266 C198 257, 190 249, 190 239 Z"
+        fill="#123B66" />
+
+  <circle cx="292" cy="188" r="15" fill="#1769AA" />
+  <path d="M322 239 C322 217, 308 207, 291 207 C276 207, 265 217, 255.5 230.5 L243 247 L254.5 261 C262 250, 271 233, 287.5 230.5 C296 229.2, 301 235.5, 301 248 L301 266 C314 257, 322 249, 322 239 Z"
+        fill="#1769AA" />
+
+  <path d="M221 269.5 C234.5 282.5, 248.5 291, 256 296.5 C263.5 291, 277.5 282.5, 291 269.5 C280.2 258.2, 268 250.2, 256 250.2 C244 250.2, 231.8 258.2, 221 269.5 Z"
+        fill="#EAF4FC" stroke="#1769AA" stroke-width="3" stroke-linejoin="round" />
+
+  <!-- Brand Wordmark -->
+  <text x="256" y="408" text-anchor="middle" fill="#FFFFFF" font-family="'Segoe UI', Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="2">SAHAAYA LIFE CARE</text>
+  <text x="256" y="446" text-anchor="middle" fill="#EAF4FC" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="500" letter-spacing="0.5">Caring for You, Every Step of the Way.</text>
+</svg>

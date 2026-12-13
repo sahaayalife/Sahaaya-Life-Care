@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-labelledby="sahaayaLogoTitle sahaayaLogoDesc">
+  <title id="sahaayaLogoTitle">Sahaaya Life Care Logo</title>
+  <desc id="sahaayaLogoDesc">A caring blue heart enclosing two supporting people and a subtle healthcare cross symbol on a crisp white circular emblem.</desc>
+  <defs>
+    <linearGradient id="slcNavyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1769AA" />
+      <stop offset="100%" stop-color="#0B2545" />
+    </linearGradient>
+    <linearGradient id="slcPaleBlueBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#EAF4FC" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer circular emblem -->
+  <circle cx="60" cy="60" r="57" fill="url(#slcNavyGrad)" />
+  <circle cx="60" cy="60" r="52" fill="url(#slcPaleBlueBg)" />
+  <circle cx="60" cy="60" r="49" fill="none" stroke="#1769AA" stroke-opacity="0.2" stroke-width="1.5" />
+
+  <!-- Outer caring heart embracing the figures -->
+  <path d="M60 99
+           C56.5 96.2, 23 74.5, 23 49.5
+           C23 36.2, 33.4 26.5, 45.2 26.5
+           C52.1 26.5, 57.5 30.1, 60 35.1
+           C62.5 30.1, 67.9 26.5, 74.8 26.5
+           C86.6 26.5, 97 36.2, 97 49.5
+           C97 74.5, 63.5 96.2, 60 99 Z"
+        fill="url(#slcNavyGrad)" />
+
+  <!-- Inner white heart inset for crisp contrast -->
+  <path d="M60 92.2
+           C56.9 89.6, 29 70.6, 29 49.8
+           C29 39.7, 36.7 32.5, 45.4 32.5
+           C51.6 32.5, 56.6 36.2, 60 41.8
+           C63.4 36.2, 68.4 32.5, 74.6 32.5
+           C83.3 32.5, 91 39.7, 91 49.8
+           C91 70.6, 63.1 89.6, 60 92.2 Z"
+        fill="#FFFFFF" />
+
+  <!-- Subtle healthcare plus symbol nestled cleanly at top center -->
+  <rect x="57.2" y="21" width="5.6" height="15" rx="2.8" fill="#1769AA" />
+  <rect x="52.5" y="25.7" width="15" height="5.6" rx="2.8" fill="#1769AA" />
+  <rect x="58.4" y="22.4" width="3.2" height="12.2" rx="1.6" fill="#FFFFFF" />
+  <rect x="53.9" y="26.9" width="12.2" height="3.2" rx="1.6" fill="#FFFFFF" />
+
+  <!-- Left person supporting (Primary navy blue) -->
+  <circle cx="46.5" cy="48" r="6" fill="#123B66" />
+  <path d="M35.5 68.5
+           C35.5 59.5, 40.8 55.8, 47.4 55.8
+           C53.2 55.8, 57.5 59.5, 60.8 64.5
+           L56.5 69.5
+           C54.2 66.2, 51.4 64.4, 48.2 64.4
+           C45.2 64.4, 43.2 66.8, 43.2 71.5
+           L43.2 78.2
+           C38.6 75.1, 35.5 72.1, 35.5 68.5 Z"
+        fill="#123B66" />
+
+  <!-- Right person supported / mutual care (Medium blue) -->
+  <circle cx="73.5" cy="49.5" r="5.6" fill="#1769AA" />
+  <path d="M84.5 68.5
+           C84.5 60.2, 79.4 56.6, 73 56.6
+           C67.4 56.6, 63.3 60.1, 59.8 65.2
+           L55.2 71.2
+           L59.4 76.5
+           C62.2 72.4, 65.6 66.2, 71.8 65.3
+           C75 64.8, 76.8 67.2, 76.8 71.8
+           L76.8 78.2
+           C81.4 75.1, 84.5 72.1, 84.5 68.5 Z"
+        fill="#1769AA" />
+
+  <!-- Central supportive clasp / heart-center join -->
+  <path d="M47 79.8 C52 84.6, 57.2 87.8, 60 89.8 C62.8 87.8, 68 84.6, 73 79.8 C69 75.6, 64.5 72.6, 60 72.6 C55.5 72.6, 51 75.6, 47 79.8 Z"
+        fill="#EAF4FC" stroke="#1769AA" stroke-width="1.4" stroke-linejoin="round" />
+</svg>

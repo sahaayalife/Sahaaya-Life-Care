@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administrator Dashboard | Sahaaya Life Care</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/jpeg" href="/assets/images/sahaaya-logo.jpg" />
+  <link rel="stylesheet" href="/assets/vendor/bootstrap/bootstrap.min.css" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <style>
+    body { padding-bottom: 2.5rem; background-color: var(--slc-light-bg); }
+    .slc-admin-shell { max-width: 1180px; margin: 0 auto; }
+    .slc-status-badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .status-New { background: #EAF4FC; color: #123B66; border: 1px solid #D8E5F0; }
+    .status-Contacted { background: #E6F6F8; color: #078C98; }
+    .status-Availability\ Checking { background: #E2E8F0; color: #18324B; }
+    .status-Confirmed, .status-Scheduled { background: #EAF5E5; color: #2D7A25; border: 1px solid rgba(69, 168, 59, 0.3); }
+    .status-Completed { background: #123B66; color: #FFFFFF; }
+    .status-Cancelled { background: #FDEAEA; color: #8B1E1E; }
+    .nav-pills .nav-link {
+      color: var(--slc-navy);
+      font-weight: 700;
+      border-radius: 999px;
+    }
+    .nav-pills .nav-link.active {
+      background-color: var(--slc-blue);
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body>
+  <header class="slc-header">
+    <div class="container py-2 py-md-3 d-flex align-items-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-3">
+        <img src="/assets/images/sahaaya-logo.jpg" alt="Official Sahaaya Life Care logo" class="slc-brand-logo" width="50" height="50" />
+        <div>
+          <div class="slc-brand-name">Sahaaya Life Care · Admin</div>
+          <div class="slc-brand-tagline">Secure Enquiry, Appointment &amp; Content Management</div>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <a href="/" class="slc-btn-outline py-1 px-3" style="min-height: 38px; font-size: 0.85rem;">View Public Site</a>
+        <button id="adminLogoutBtn" type="button" class="slc-btn-soft py-1 px-3 d-none" style="min-height: 38px; font-size: 0.85rem;">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container py-4 slc-admin-shell">
+    <!-- Login View -->
+    <section id="adminLoginSection" class="mx-auto mt-4" style="max-width: 440px;">
+      <div class="slc-enquiry-card">
+        <span class="slc-pill-label">RESTRICTED ACCESS</span>
+        <h1 class="h3 fw-bold mt-3 mb-2">Administrator Sign In</h1>
+        <p class="small text-secondary mb-4">
+          Sign in with an administrator account created via <code>node backend/setup-admin.js</code>.
+        </p>
+        <div id="adminLoginError" class="alert alert-danger d-none small" role="alert"></div>
+        <form id="adminLoginForm">
+          <div class="mb-3">
+            <label for="adminUsername" class="form-label slc-form-label">Username</label>
+            <input id="adminUsername" type="text" class="form-control slc-form-control" autocomplete="username" required />
+          </div>
+          <div class="mb-3">
+            <label for="adminPassword" class="form-label slc-form-label">Password</label>
+            <input id="adminPassword" type="password" class="form-control slc-form-control" autocomplete="current-password" required />
+          </div>
+          <button type="submit" class="slc-btn-primary w-100">Sign In to Dashboard</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Authenticated Dashboard View -->
+    <section id="adminDashboardSection" class="d-none">
+      <div id="adminToast" class="slc-alert-blue d-none mb-3" role="status"></div>
+
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div>
+          <span class="small text-secondary">Signed in as: <strong id="adminUserLabel" style="color: var(--slc-navy);"></strong></span>
+        </div>
+        <ul class="nav nav-pills gap-2" id="adminTabs" role="tablist">
+          <li class="nav-item"><button class="nav-link active" data-tab="enquiries" type="button">Enquiries</button></li>
+          <li class="nav-item"><button class="nav-link" data-tab="appointments" type="button">Confirmed Appointments</button></li>
+          <li class="nav-item"><button class="nav-link" data-tab="areas-contacts" type="button">Areas &amp; Contacts</button></li>
+          <li class="nav-item"><button class="nav-link" data-tab="services" type="button">Services</button></li>
+          <li class="nav-item"><button class="nav-link" data-tab="text-gallery" type="button">Website Text &amp; Gallery</button></li>
+        </ul>
+      </div>
+
+      <!-- TAB 1: Enquiries -->
+      <div id="tab-enquiries" class="admin-tab-pane">
+        <div class="slc-enquiry-card mb-4">
+          <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
+            <h2 class="h4 fw-bold mb-0" style="color: var(--slc-navy);">Customer Enquiries &amp; Booking Requests</h2>
+            <div class="d-flex flex-wrap gap-2">
+              <select id="enqFilterStatus" class="form-select form-select-sm" style="width: auto;">
+                <option value="">All Statuses</option>
+                <option value="New">New</option>
+                <option value="Contacted">Contacted</option>
+                <option value="Availability Checking">Availability Checking</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+              <input id="enqSearchInput" type="search" class="form-control form-control-sm" placeholder="Search name, mobile, town..." style="width: 210px;" />
+              <button id="enqRefreshBtn" type="button" class="btn btn-sm btn-outline-primary">Refresh</button>
+            </div>
+          </div>
+          <div id="enquiriesList" class="vstack gap-3"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Confirmed Appointments -->
+      <div id="tab-appointments" class="admin-tab-pane d-none">
+        <div class="row g-4">
+          <div class="col-12 col-lg-5">
+            <div class="slc-enquiry-card">
+              <h2 class="h5 fw-bold mb-3">Record Confirmed Appointment</h2>
+              <form id="apptCreateForm" class="vstack gap-2">
+                <input type="hidden" id="apptEnquiryId" />
+                <div>
+                  <label for="apptName" class="form-label slc-form-label">Customer Name *</label>
+                  <input id="apptName" type="text" class="form-control slc-form-control" required />
+                </div>
+                <div>
+                  <label for="apptPhone" class="form-label slc-form-label">Phone Number *</label>
+                  <input id="apptPhone" type="text" class="form-control slc-form-control" required />
+                </div>
+                <div>
+                  <label for="apptService" class="form-label slc-form-label">Service Type *</label>
+                  <input id="apptService" type="text" class="form-control slc-form-control" required />
+                </div>
+                <div class="row g-2">
+                  <div class="col-6">
+                    <label for="apptDate" class="form-label slc-form-label">Date *</label>
+                    <input id="apptDate" type="date" class="form-control slc-form-control" required />
+                  </div>
+                  <div class="col-6">
+                    <label for="apptTime" class="form-label slc-form-label">Time *</label>
+                    <input id="apptTime" type="time" class="form-control slc-form-control" required />
+                  </div>
+                </div>
+                <div>
+                  <label for="apptLocation" class="form-label slc-form-label">Location *</label>
+                  <input id="apptLocation" type="text" class="form-control slc-form-control" required />
+                </div>
+                <div>
+                  <label for="apptStaff" class="form-label slc-form-label">Assigned Coordinator / Driver</label>
+                  <input id="apptStaff" type="text" class="form-control slc-form-control" />
+                </div>
+                <div>
+                  <label for="apptNotes" class="form-label slc-form-label">Notes</label>
+                  <textarea id="apptNotes" rows="2" class="form-control slc-form-control"></textarea>
+                </div>
+                <button type="submit" class="slc-btn-primary mt-2">Save Confirmed Appointment</button>
+              </form>
+            </div>
+          </div>
+          <div class="col-12 col-lg-7">
+            <div class="slc-enquiry-card">
+              <h2 class="h5 fw-bold mb-3">Confirmed Appointment Schedule</h2>
+              <div id="appointmentsList" class="vstack gap-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Areas & Contacts -->
+      <div id="tab-areas-contacts" class="admin-tab-pane d-none">
+        <div class="slc-enquiry-card">
+          <h2 class="h4 fw-bold mb-3">Service Areas, Contacts &amp; Social Profiles</h2>
+          <form id="areasContactsForm" class="row g-3">
+            <div class="col-12">
+              <label for="cfgAreasNote" class="form-label slc-form-label">Service Areas Supporting Text</label>
+              <textarea id="cfgAreasNote" rows="2" class="form-control slc-form-control" required></textarea>
+            </div>
+            <div class="col-12">
+              <label for="cfgAreasList" class="form-label slc-form-label">Confirmed Service Locations (one per line)</label>
+              <textarea id="cfgAreasList" rows="4" class="form-control slc-form-control" placeholder="Add confirmed towns or areas, one per line. Leave empty if checking per enquiry."></textarea>
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="cfgPrimaryName" class="form-label slc-form-label">Primary Contact Name</label>
+              <input id="cfgPrimaryName" type="text" class="form-control slc-form-control" required />
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="cfgPrimaryPhone" class="form-label slc-form-label">Primary Contact Phone</label>
+              <input id="cfgPrimaryPhone" type="text" class="form-control slc-form-control" required />
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="cfgOfficialName" class="form-label slc-form-label">Official Enquiry Name</label>
+              <input id="cfgOfficialName" type="text" class="form-control slc-form-control" required />
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="cfgOfficialPhone" class="form-label slc-form-label">Official Enquiry Phone</label>
+              <input id="cfgOfficialPhone" type="text" class="form-control slc-form-control" required />
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="cfgInstagram" class="form-label slc-form-label">Official Instagram URL (optional)</label>
+              <input id="cfgInstagram" type="url" class="form-control slc-form-control" placeholder="https://instagram.com/..." />
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="cfgYoutube" class="form-label slc-form-label">Official YouTube URL (optional)</label>
+              <input id="cfgYoutube" type="url" class="form-control slc-form-control" placeholder="https://youtube.com/@..." />
+            </div>
+            <div class="col-12 pt-2">
+              <button type="submit" class="slc-btn-primary">Save Areas &amp; Contacts</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 4: Services -->
+      <div id="tab-services" class="admin-tab-pane d-none">
+        <div class="slc-enquiry-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 fw-bold mb-0">Service Categories</h2>
+            <button id="addServiceCategoryBtn" type="button" class="slc-btn-soft py-1 px-3" style="min-height: 38px;">
+              + Add Service Category
+            </button>
+          </div>
+          <div id="servicesEditorList" class="vstack gap-3 mb-3"></div>
+          <button id="saveServicesBtn" type="button" class="slc-btn-primary">Save All Service Categories</button>
+        </div>
+      </div>
+
+      <!-- TAB 5: Website Text & Promotional Gallery -->
+      <div id="tab-text-gallery" class="admin-tab-pane d-none">
+        <div class="slc-enquiry-card mb-4">
+          <h2 class="h4 fw-bold mb-3">Website Text &amp; Hero Copy</h2>
+          <form id="siteTextForm" class="row g-3">
+            <div class="col-12 col-md-6">
+              <label for="txtBusinessName" class="form-label slc-form-label">Business Name</label>
+              <input id="txtBusinessName" type="text" class="form-control slc-form-control" required />
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="txtTagline" class="form-label slc-form-label">Tagline</label>
+              <input id="txtTagline" type="text" class="form-control slc-form-control" required />
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="txtAnnouncementTitle" class="form-label slc-form-label">Top Announcement Bar Title</label>
+              <input id="txtAnnouncementTitle" type="text" class="form-control slc-form-control" required />
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="txtAnnouncementSub" class="form-label slc-form-label">Top Announcement Supporting Text</label>
+              <input id="txtAnnouncementSub" type="text" class="form-control slc-form-control" required />
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="txtHeroHeading" class="form-label slc-form-label">Hero Main Heading</label>
+              <input id="txtHeroHeading" type="text" class="form-control slc-form-control" required />
+            </div>
+            <div class="col-12 col-md-6">
+              <label for="txtHeroSlogan" class="form-label slc-form-label">Hero Alternative Slogan</label>
+              <input id="txtHeroSlogan" type="text" class="form-control slc-form-control" required />
+            </div>
+            <div class="col-12">
+              <label for="txtHeroDesc" class="form-label slc-form-label">Hero Description</label>
+              <textarea id="txtHeroDesc" rows="3" class="form-control slc-form-control" required></textarea>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="slc-btn-primary">Save Website Text</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="slc-enquiry-card">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h4 fw-bold mb-0">Promotional &amp; Gallery Images</h2>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              <input id="galleryImageUploadInput" type="file" accept="image/png,image/jpeg,image/webp" class="form-control form-control-sm" style="width: auto;" />
+              <button id="addGallerySlideBtn" type="button" class="slc-btn-soft py-1 px-3" style="min-height: 38px;">
+                + Add Slide
+              </button>
+            </div>
+          </div>
+          <div id="galleryEditorList" class="vstack gap-3 mb-3"></div>
+          <button id="saveGalleryBtn" type="button" class="slc-btn-primary">Save Gallery Slides</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

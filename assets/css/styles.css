@@ -1,0 +1,1256 @@
+/* ==========================================================================
+   SAHAAYA LIFE CARE — Official Logo Theme (Navy, Blue, Teal, Leaf Green & White)
+   Extracted from official uploaded Sahaaya Life Care logo:
+   - Navy Blue:        #123B66
+   - Professional Blue:#1769AA
+   - Teal Blue:        #078C98
+   - Leaf Green:       #45A83B
+   - Light Green:      #EAF5E5
+   - Light Blue:       #EAF4FC
+   - Light Background: #F7FAF7
+   - White:            #FFFFFF
+   - Dark Text:        #18324B
+   - Secondary Text:   #64748B
+   - Border:           #D8E5F0
+   ========================================================================== */
+
+:root {
+  --slc-navy: #123B66;
+  --slc-dark-navy: #0D2C4D;
+  --slc-blue: #1769AA;
+  --slc-teal: #078C98;
+  --slc-leaf-green: #45A83B;
+  --slc-light-green: #EAF5E5;
+  --slc-light-blue: #EAF4FC;
+  --slc-light-bg: #F7FAF7;
+  --slc-white: #FFFFFF;
+  --slc-text: #18324B;
+  --slc-secondary-text: #64748B;
+  --slc-border: #D8E5F0;
+
+  --slc-shadow-sm: 0 4px 14px rgba(18, 59, 102, 0.06);
+  --slc-shadow-md: 0 10px 26px rgba(18, 59, 102, 0.09);
+  --slc-shadow-lg: 0 16px 36px rgba(18, 59, 102, 0.13);
+  --slc-radius-card: 20px;
+  --slc-radius-pill: 999px;
+
+  --bs-primary: #1769AA;
+  --bs-primary-rgb: 23, 105, 170;
+  --bs-success: #45A83B;
+  --bs-success-rgb: 69, 168, 59;
+  --bs-link-color: #1769AA;
+  --bs-link-hover-color: #123B66;
+  --bs-focus-ring-color: rgba(23, 105, 170, 0.25);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+  scroll-padding-bottom: 110px;
+  overflow-x: clip;
+}
+
+body {
+  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--slc-white);
+  color: var(--slc-text);
+  line-height: 1.6;
+  margin: 0;
+  overflow-x: clip;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 992px) {
+  body {
+    padding-bottom: 0;
+  }
+}
+
+.text-secondary {
+  color: var(--slc-secondary-text) !important;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--slc-teal);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 2000;
+  background: var(--slc-navy);
+  color: var(--slc-white);
+  padding: 0.75rem 1.25rem;
+  border-radius: 0 0 12px 0;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Top Navy Announcement & Social Bar
+   -------------------------------------------------------------------------- */
+.slc-announcement {
+  background-color: var(--slc-navy);
+  color: var(--slc-white);
+  font-size: 0.85rem;
+  padding: 0.55rem 0;
+  border-bottom: 3px solid var(--slc-teal);
+}
+
+.slc-announcement-title {
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  color: var(--slc-white);
+}
+
+.slc-announcement-sub {
+  color: var(--slc-light-blue);
+  font-size: 0.8125rem;
+}
+
+.slc-social-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.95rem;
+  border-radius: var(--slc-radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background-color: var(--slc-blue);
+  color: var(--slc-white);
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  min-height: 38px;
+  white-space: nowrap;
+}
+
+.slc-social-pill:hover {
+  background-color: var(--slc-teal);
+  border-color: var(--slc-white);
+  color: var(--slc-white);
+  transform: translateY(-1px);
+}
+
+.slc-social-pill--footer {
+  min-height: 44px;
+  padding: 0.5rem 1.05rem;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 767.98px) {
+  .slc-social-pill {
+    min-height: 44px;
+    padding: 0.48rem 0.95rem;
+    font-size: 0.82rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Main Sticky White Header + Responsive Mobile Menu
+   -------------------------------------------------------------------------- */
+.slc-header {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background-color: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--slc-border);
+  box-shadow: 0 2px 14px rgba(18, 59, 102, 0.06);
+}
+
+.slc-brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+  min-width: 0;
+}
+
+/* Exact aspect ratio preserved: never crop, clip, or stretch official logo */
+.slc-brand-logo {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background-color: var(--slc-white);
+  border: 1px solid var(--slc-border);
+  padding: 2px;
+  box-shadow: var(--slc-shadow-sm);
+}
+
+.slc-brand-name {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--slc-navy);
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+
+.slc-brand-tagline {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--slc-teal);
+  line-height: 1.25;
+}
+
+@media (min-width: 768px) {
+  .slc-brand-logo {
+    width: 60px;
+    height: 60px;
+  }
+  .slc-brand-name {
+    font-size: 1.12rem;
+  }
+  .slc-brand-tagline {
+    font-size: 0.78rem;
+  }
+}
+
+.slc-nav-link {
+  color: var(--slc-navy);
+  font-weight: 600;
+  font-size: 0.88rem;
+  text-decoration: none;
+  padding: 0.42rem 0.6rem;
+  border-radius: 8px;
+  white-space: nowrap;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.slc-nav-link:hover {
+  color: var(--slc-blue);
+  background-color: var(--slc-light-blue);
+}
+
+.slc-navbar-toggler {
+  border: 1.5px solid var(--slc-border);
+  background-color: var(--slc-light-bg);
+  color: var(--slc-navy);
+  border-radius: 12px;
+  padding: 0.45rem 0.75rem;
+  min-height: 44px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.slc-navbar-toggler:hover {
+  background-color: var(--slc-light-blue);
+  border-color: var(--slc-blue);
+}
+
+/* Primary Buttons */
+.slc-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  background-color: var(--slc-blue);
+  color: var(--slc-white);
+  border: 2px solid var(--slc-blue);
+  border-radius: var(--slc-radius-pill);
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 0.58rem 1.25rem;
+  min-height: 44px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 4px 12px rgba(23, 105, 170, 0.2);
+}
+
+.slc-btn-primary:hover {
+  background-color: var(--slc-navy);
+  border-color: var(--slc-navy);
+  color: var(--slc-white);
+  transform: translateY(-1px);
+}
+
+.slc-btn-teal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  background-color: var(--slc-teal);
+  color: var(--slc-white);
+  border: 2px solid var(--slc-teal);
+  border-radius: var(--slc-radius-pill);
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 0.58rem 1.25rem;
+  min-height: 44px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 4px 12px rgba(7, 140, 152, 0.2);
+}
+
+.slc-btn-teal:hover {
+  background-color: var(--slc-navy);
+  border-color: var(--slc-navy);
+  color: var(--slc-white);
+  transform: translateY(-1px);
+}
+
+.slc-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  background-color: var(--slc-white);
+  color: var(--slc-blue);
+  border: 2px solid var(--slc-blue);
+  border-radius: var(--slc-radius-pill);
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 0.58rem 1.25rem;
+  min-height: 44px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.slc-btn-outline:hover {
+  background-color: var(--slc-light-blue);
+  border-color: var(--slc-navy);
+  color: var(--slc-navy);
+  transform: translateY(-1px);
+}
+
+.slc-btn-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background-color: var(--slc-light-green);
+  color: var(--slc-navy);
+  border: 1px solid rgba(69, 168, 59, 0.3);
+  border-radius: var(--slc-radius-pill);
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 0.55rem 1.15rem;
+  min-height: 44px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.slc-btn-soft:hover {
+  background-color: #DCF0D4;
+  color: var(--slc-navy);
+  transform: translateY(-1px);
+}
+
+.slc-header-cta {
+  padding: 0.46rem 0.95rem;
+  min-height: 40px;
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Live Date & Time Card
+   -------------------------------------------------------------------------- */
+.slc-clock-section {
+  background-color: var(--slc-light-bg);
+  padding: 0.95rem 0 0.6rem;
+  border-bottom: 1px solid var(--slc-border);
+}
+
+.slc-clock-card {
+  background-color: var(--slc-white);
+  border: 1.5px solid var(--slc-border);
+  border-radius: 18px;
+  padding: 0.95rem 1.2rem;
+  box-shadow: var(--slc-shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.slc-clock-icon-box {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background-color: var(--slc-light-blue);
+  color: var(--slc-blue);
+  border: 1px solid var(--slc-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.slc-clock-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slc-teal);
+  margin-bottom: 0.12rem;
+}
+
+.slc-clock-date {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--slc-navy);
+  line-height: 1.3;
+}
+
+.slc-clock-time {
+  font-size: clamp(1.4rem, 4vw, 1.9rem);
+  font-weight: 800;
+  color: var(--slc-navy);
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.slc-clock-caption {
+  font-size: 0.78rem;
+  color: var(--slc-secondary-text);
+  margin-top: 0.18rem;
+}
+
+/* --------------------------------------------------------------------------
+   Homepage Hero Section (Clean White with Subtle Blue & Leaf-Green Accents)
+   -------------------------------------------------------------------------- */
+.slc-hero {
+  background-color: var(--slc-white);
+  padding: 2rem 0 3rem;
+  border-bottom: 1px solid var(--slc-border);
+}
+
+.slc-pill-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background-color: var(--slc-light-green);
+  color: var(--slc-navy);
+  border: 1px solid rgba(69, 168, 59, 0.28);
+  border-radius: var(--slc-radius-pill);
+  padding: 0.36rem 0.92rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.slc-pill-label--blue {
+  background-color: var(--slc-light-blue);
+  border-color: var(--slc-border);
+}
+
+.slc-hero-title {
+  font-size: clamp(2.1rem, 4.8vw, 3.15rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--slc-navy);
+  margin-top: 0.85rem;
+  margin-bottom: 0.55rem;
+}
+
+.slc-hero-subtitle {
+  font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+  font-weight: 700;
+  color: var(--slc-teal);
+  margin-bottom: 0.9rem;
+}
+
+.slc-hero-desc {
+  font-size: 1.03rem;
+  color: var(--slc-secondary-text);
+  max-width: 56ch;
+  margin-bottom: 1.5rem;
+}
+
+.slc-hero-logo-card {
+  background: var(--slc-white);
+  border: 1.5px solid var(--slc-border);
+  border-top: 4px solid var(--slc-teal);
+  border-radius: 24px;
+  padding: 1.35rem;
+  box-shadow: var(--slc-shadow-lg);
+}
+
+/* Exact square aspect ratio container for prominent hero official logo */
+.slc-hero-logo-frame {
+  width: 100%;
+  max-width: 240px;
+  margin: 0 auto;
+  background: var(--slc-white);
+  border-radius: 18px;
+  padding: 0.35rem;
+}
+
+.slc-hero-logo-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.slc-hero-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 479.98px) {
+  .slc-hero-mini-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.slc-hero-mini-card {
+  background: var(--slc-light-bg);
+  border: 1px solid var(--slc-border);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.slc-hero-mini-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.slc-hero-mini-caption {
+  padding: 0.45rem 0.55rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--slc-navy);
+  line-height: 1.25;
+}
+
+/* --------------------------------------------------------------------------
+   About Us Section & Service Highlights
+   -------------------------------------------------------------------------- */
+.slc-about-section {
+  background-color: var(--slc-light-bg);
+  padding: 2.75rem 0;
+  border-bottom: 1px solid var(--slc-border);
+}
+
+.slc-about-card {
+  background: var(--slc-white);
+  border: 1px solid var(--slc-border);
+  border-radius: var(--slc-radius-card);
+  padding: 1.75rem;
+  box-shadow: var(--slc-shadow-sm);
+}
+
+.slc-highlights-section {
+  background-color: var(--slc-light-blue);
+  padding: 2.35rem 0;
+  border-bottom: 1px solid var(--slc-border);
+}
+
+.slc-highlight-card {
+  background: var(--slc-white);
+  border: 1.5px solid var(--slc-border);
+  border-radius: var(--slc-radius-card);
+  padding: 1.35rem;
+  height: 100%;
+  box-shadow: var(--slc-shadow-sm);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.slc-highlight-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--slc-shadow-md);
+  border-color: var(--slc-blue);
+}
+
+.slc-icon-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background-color: var(--slc-light-blue);
+  color: var(--slc-blue);
+  border: 1px solid var(--slc-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.85rem;
+  flex-shrink: 0;
+}
+
+.slc-icon-badge--green {
+  background-color: var(--slc-light-green);
+  color: var(--slc-leaf-green);
+  border-color: rgba(69, 168, 59, 0.25);
+}
+
+.slc-icon-badge--teal {
+  background-color: #E6F6F8;
+  color: var(--slc-teal);
+  border-color: rgba(7, 140, 152, 0.25);
+}
+
+/* --------------------------------------------------------------------------
+   Common Section Typography
+   -------------------------------------------------------------------------- */
+.slc-section {
+  padding: 3.5rem 0;
+  background-color: var(--slc-white);
+}
+
+.slc-section-heading {
+  font-size: clamp(1.7rem, 3.8vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--slc-navy);
+  margin-top: 0.7rem;
+  margin-bottom: 0.65rem;
+}
+
+.slc-section-sub {
+  color: var(--slc-secondary-text);
+  font-size: 1rem;
+  max-width: 62ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* --------------------------------------------------------------------------
+   Our Services Detailed Cards (White Backgrounds + Light-Blue & Pale-Green Accents)
+   -------------------------------------------------------------------------- */
+.slc-services-section {
+  background-color: var(--slc-white);
+  border-bottom: 1px solid var(--slc-border);
+}
+
+.slc-service-card {
+  background: var(--slc-white);
+  border: 1.5px solid var(--slc-border);
+  border-radius: var(--slc-radius-card);
+  padding: 1.6rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--slc-shadow-sm);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.slc-service-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--slc-shadow-md);
+  border-color: var(--slc-blue);
+}
+
+.slc-service-card h3 {
+  color: var(--slc-navy);
+}
+
+.slc-service-card--featured {
+  border: 2px solid var(--slc-teal);
+  background-color: var(--slc-light-bg);
+  box-shadow: var(--slc-shadow-md);
+}
+
+.slc-featured-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background-color: var(--slc-teal);
+  color: var(--slc-white);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.32rem 0.85rem;
+  border-radius: var(--slc-radius-pill);
+}
+
+.slc-check-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.9rem 0 1.1rem;
+}
+
+.slc-check-list li {
+  position: relative;
+  padding-left: 1.65rem;
+  margin-bottom: 0.45rem;
+  font-size: 0.93rem;
+  color: var(--slc-text);
+}
+
+.slc-check-list li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0.08rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: var(--slc-light-green);
+  color: var(--slc-leaf-green);
+  font-size: 0.74rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slc-notice-box {
+  background: var(--slc-light-blue);
+  border: 1px solid var(--slc-border);
+  border-left: 4px solid var(--slc-blue);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  font-size: 0.84rem;
+  color: var(--slc-text);
+  margin-bottom: 1.15rem;
+}
+
+.slc-service-card--featured .slc-notice-box {
+  background: var(--slc-white);
+  border-color: var(--slc-border);
+  border-left: 4px solid var(--slc-leaf-green);
+}
+
+.slc-service-actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.slc-inline-link-btn {
+  background: transparent;
+  border: none;
+  padding: 0.35rem;
+  color: var(--slc-blue);
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: underline;
+  cursor: pointer;
+  text-align: center;
+}
+
+.slc-inline-link-btn:hover {
+  color: var(--slc-navy);
+}
+
+/* --------------------------------------------------------------------------
+   Image Gallery Carousel
+   -------------------------------------------------------------------------- */
+.slc-gallery-section {
+  background-color: var(--slc-light-bg);
+  border-bottom: 1px solid var(--slc-border);
+}
+
+.slc-carousel-frame {
+  background: var(--slc-white);
+  border: 1.5px solid var(--slc-border);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: var(--slc-shadow-md);
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0.65rem;
+}
+
+.slc-carousel-img-wrap {
+  position: relative;
+  background: var(--slc-light-blue);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.slc-carousel-img-wrap img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 575.98px) {
+  .slc-carousel-img-wrap img {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+.slc-carousel-caption-bar {
+  padding: 1rem 0.9rem 0.7rem;
+  background: var(--slc-white);
+}
+
+.slc-carousel-caption-bar h3 {
+  color: var(--slc-navy);
+}
+
+.slc-carousel-nav-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--slc-blue);
+  color: var(--slc-white);
+  border: 2px solid var(--slc-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(18, 59, 102, 0.25);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.slc-carousel-nav-btn:hover {
+  background: var(--slc-navy);
+  transform: scale(1.06);
+}
+
+.carousel-control-prev,
+.carousel-control-next {
+  width: 12%;
+  opacity: 1;
+}
+
+.slc-gallery-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.slc-gallery-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background: var(--slc-border);
+  cursor: pointer;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.slc-gallery-dot.active {
+  width: 26px;
+  border-radius: 999px;
+  background: var(--slc-blue);
+}
+
+/* --------------------------------------------------------------------------
+   How It Works
+   -------------------------------------------------------------------------- */
+.slc-how-section {
+  background-color: var(--slc-white);
+  border-bottom: 1px solid var(--slc-border);
+}
+
+.slc-steps-track {
+  position: relative;
+}
+
+@media (min-width: 992px) {
+  .slc-steps-track::before {
+    content: "";
+    position: absolute;
+    top: 44px;
+    left: 10%;
+    right: 10%;
+    height: 3px;
+    background-color: var(--slc-border);
+    z-index: 0;
+  }
+}
+
+.slc-step-card {
+  position: relative;
+  z-index: 1;
+  background: var(--slc-white);
+  border: 1.5px solid var(--slc-border);
+  border-radius: var(--slc-radius-card);
+  padding: 1.45rem;
+  height: 100%;
+  box-shadow: var(--slc-shadow-sm);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.slc-step-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--slc-teal);
+}
+
+.slc-step-num {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--slc-blue);
+  color: var(--slc-white);
+  border: 4px solid var(--slc-light-blue);
+  font-weight: 800;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.9rem;
+}
+
+/* --------------------------------------------------------------------------
+   Service Areas (White Location Cards + Blue Pin Icons + Subtle Green Accents)
+   -------------------------------------------------------------------------- */
+.slc-areas-section {
+  background-color: var(--slc-light-green);
+  border-bottom: 1px solid rgba(69, 168, 59, 0.22);
+}
+
+.slc-areas-wrapper {
+  background-color: var(--slc-light-bg);
+  border: 1.5px solid rgba(69, 168, 59, 0.28);
+  border-radius: 26px;
+  padding: 2rem 1.4rem;
+  box-shadow: var(--slc-shadow-sm);
+}
+
+@media (min-width: 768px) {
+  .slc-areas-wrapper {
+    padding: 2.5rem;
+  }
+}
+
+.slc-area-card {
+  background: var(--slc-white);
+  border: 1.5px solid var(--slc-border);
+  border-bottom: 3px solid var(--slc-leaf-green);
+  border-radius: 16px;
+  padding: 0.85rem 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--slc-navy);
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: var(--slc-shadow-sm);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.slc-area-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--slc-blue);
+}
+
+/* --------------------------------------------------------------------------
+   Enquiry Form
+   -------------------------------------------------------------------------- */
+.slc-enquiry-section {
+  background-color: var(--slc-white);
+}
+
+.slc-enquiry-card {
+  background: var(--slc-white);
+  border: 1.5px solid var(--slc-border);
+  border-radius: 24px;
+  padding: 1.65rem;
+  box-shadow: var(--slc-shadow-md);
+}
+
+@media (min-width: 768px) {
+  .slc-enquiry-card {
+    padding: 2.35rem;
+  }
+}
+
+.slc-form-label {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--slc-navy);
+  margin-bottom: 0.35rem;
+}
+
+.slc-form-control {
+  border-radius: 12px;
+  border: 1.5px solid var(--slc-border);
+  padding: 0.72rem 0.95rem;
+  font-size: 0.97rem;
+  color: var(--slc-text);
+  background-color: var(--slc-white);
+  min-height: 46px;
+}
+
+.slc-form-control:focus {
+  border-color: var(--slc-blue);
+  background-color: var(--slc-white);
+  box-shadow: 0 0 0 0.22rem rgba(23, 105, 170, 0.16);
+}
+
+.slc-sensitive-notice {
+  background: var(--slc-light-green);
+  border: 1px solid rgba(69, 168, 59, 0.3);
+  border-left: 4px solid var(--slc-leaf-green);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  font-size: 0.86rem;
+  color: var(--slc-navy);
+}
+
+.slc-enquiry-result {
+  background: var(--slc-light-blue);
+  border: 1.5px solid var(--slc-blue);
+  border-radius: 18px;
+  padding: 1.35rem;
+  color: var(--slc-text);
+}
+
+.slc-whatsapp-preview {
+  background: var(--slc-white);
+  border: 1px dashed var(--slc-blue);
+  border-radius: 12px;
+  padding: 0.9rem;
+  font-size: 0.86rem;
+  color: var(--slc-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* --------------------------------------------------------------------------
+   Contact Section (Navy Background + White Text + White Contact Cards)
+   -------------------------------------------------------------------------- */
+.slc-contact-section {
+  background-color: var(--slc-navy);
+  color: var(--slc-white);
+  padding: 3.75rem 0;
+  border-top: 4px solid var(--slc-leaf-green);
+}
+
+.slc-contact-pill {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--slc-light-green);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: var(--slc-radius-pill);
+  padding: 0.35rem 0.95rem;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.slc-contact-card {
+  background: var(--slc-white);
+  color: var(--slc-text);
+  border: 1.5px solid var(--slc-border);
+  border-radius: 22px;
+  padding: 1.7rem;
+  height: 100%;
+  box-shadow: var(--slc-shadow-lg);
+}
+
+.slc-contact-card--official {
+  border-top: 4px solid var(--slc-teal);
+}
+
+.slc-contact-card-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--slc-teal);
+}
+
+.slc-contact-phone-lg {
+  font-size: clamp(1.55rem, 4vw, 2.05rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  margin: 0.35rem 0 1.1rem;
+  color: var(--slc-navy);
+}
+
+/* --------------------------------------------------------------------------
+   Pre-footer Strip + Navy Footer
+   -------------------------------------------------------------------------- */
+.slc-enquiry-strip {
+  background: var(--slc-light-green);
+  color: var(--slc-navy);
+  padding: 0.95rem 1rem;
+  font-weight: 700;
+  font-size: 0.94rem;
+  text-align: center;
+  border-top: 1px solid rgba(69, 168, 59, 0.24);
+}
+
+.slc-enquiry-strip a {
+  color: var(--slc-blue);
+  font-weight: 800;
+}
+
+.slc-footer {
+  background-color: var(--slc-dark-navy);
+  color: rgba(255, 255, 255, 0.92);
+  padding: 2.75rem 0 2.25rem;
+}
+
+.slc-footer-logo-wrap {
+  width: 64px;
+  height: 64px;
+  background: var(--slc-white);
+  border-radius: 14px;
+  padding: 3px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.slc-footer-logo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.slc-footer-link {
+  color: var(--slc-light-blue);
+  text-decoration: none;
+  font-size: 0.92rem;
+  display: inline-block;
+  padding: 0.2rem 0;
+  transition: color 0.2s ease;
+}
+
+.slc-footer-link:hover {
+  color: var(--slc-white);
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   Fixed Bottom Contact Bar (Mobile & Tablet)
+   -------------------------------------------------------------------------- */
+.slc-bottom-bar {
+  position: fixed;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(0.65rem + env(safe-area-inset-bottom, 0px));
+  z-index: 1040;
+  background: var(--slc-white);
+  border: 1.5px solid var(--slc-border);
+  border-radius: var(--slc-radius-pill);
+  padding: 0.45rem;
+  box-shadow: 0 10px 30px rgba(18, 59, 102, 0.22);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.slc-bottom-btn-call,
+.slc-bottom-btn-wa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: var(--slc-radius-pill);
+  font-weight: 800;
+  font-size: 0.89rem;
+  min-height: 46px;
+  padding: 0.5rem 0.75rem;
+  text-decoration: none;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slc-bottom-btn-call {
+  background-color: var(--slc-blue);
+  color: var(--slc-white);
+  border: 1.5px solid var(--slc-blue);
+}
+
+.slc-bottom-btn-call:hover {
+  background-color: var(--slc-navy);
+  border-color: var(--slc-navy);
+  color: var(--slc-white);
+}
+
+.slc-bottom-btn-wa {
+  background-color: var(--slc-white);
+  color: var(--slc-teal);
+  border: 1.5px solid var(--slc-teal);
+}
+
+.slc-bottom-btn-wa:hover {
+  background-color: var(--slc-light-green);
+  color: var(--slc-navy);
+}
+
+@media (min-width: 992px) {
+  .slc-bottom-bar {
+    display: none;
+  }
+}
+
+/* Admin & Utility Alerts */
+.slc-alert-blue {
+  background-color: var(--slc-light-blue);
+  color: var(--slc-navy);
+  border: 1px solid var(--slc-border);
+  border-left: 4px solid var(--slc-blue);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+}
+
+.slc-alert-danger {
+  background-color: #FEF2F2;
+  color: #881C1C;
+  border: 1px solid #FECACA;
+  border-left: 4px solid #DC2626;
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes slcFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.slc-reveal {
+  animation: slcFadeUp 0.5s ease both;
+}
