@@ -258,7 +258,7 @@ function verifyPassword(password, saltHex, expectedHashHex) {
 
 async function seedEnvAdminIfNeeded(store) {
   const username = (process.env.ADMIN_USERNAME || process.env.SLC_ADMIN_USERNAME || "").trim();
-  const rawPassword = process.env.ADMIN_PASSWORD || process.env.SLC_ADMIN_PASSWORD || "";
+  const rawPassword = (process.env.ADMIN_PASSWORD || process.env.SLC_ADMIN_PASSWORD || "").replace(/[\r\n]+$/, "");
   const preHashed = (process.env.ADMIN_PASSWORD_HASH || "").trim(); // format: saltHex:hashHex
   if (!username) return;
 

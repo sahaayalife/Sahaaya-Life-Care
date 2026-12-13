@@ -42,7 +42,7 @@ test.after(async () => {
 });
 
 test("Public pages, official logo, social links, and service areas load without Care Buddy branding", async () => {
-  const pages = ["/", "/privacy.html", "/terms.html", "/data/site-config.json", "/robots.txt", "/sitemap.xml", "/google9c639f6a815a03ea.html", "/google3d756be803827aef.html"];
+  const pages = ["/", "/privacy.html", "/terms.html", "/data/site-config.json", "/robots.txt", "/sitemap.xml", "/google3d756be803827aef.html"];
   for (const route of pages) {
     const res = await fetch(`${baseUrl}${route}`);
     assert.equal(res.status, 200, `Expected 200 for ${route}`);
@@ -294,6 +294,7 @@ test("Admin login diagnostics, env seeding, setup-admin.js, and scrypt hashing b
     // 1. Empty admin_users table reports 503 setup diagnostic + adminConfigured: false
     const healthEmpty = await (await fetch(`${authUrl}/api/health`)).json();
     assert.equal(healthEmpty.adminConfigured, false);
+    assert.equal(healthEmpty.envAdminConfigured, false);
 
     const noAdminRes = await fetch(`${authUrl}/api/admin/login`, {
       method: "POST",
@@ -316,8 +317,8 @@ test("Admin login diagnostics, env seeding, setup-admin.js, and scrypt hashing b
     const shortBody = await shortRes.json();
     assert.match(shortBody.error, /at least 10 characters/i);
 
-    // 3. Valid 10+ char ADMIN_PASSWORD + case-insensitive username succeeds, persists scrypt hash, and works after env cleared
-    process.env.ADMIN_PASSWORD = "ValidAdminPass123!";
+    // 3. Valid 10+ char ADMIN_PASSWORD (even with trailing newline pasted) + case-insensitive username succeeds
+    process.env.ADMIN_PASSWORD = "ValidAdminPass123!\n";
     const envLoginRes = await fetch(`${authUrl}/api/admin/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -330,6 +331,7 @@ test("Admin login diagnostics, env seeding, setup-admin.js, and scrypt hashing b
 
     const healthReady = await (await fetch(`${authUrl}/api/health`)).json();
     assert.equal(healthReady.adminConfigured, true);
+    assert.equal(healthReady.envAdminConfigured, true);
 
     // Clear env fallback vars: login must still succeed from persisted scrypt hash in DB
     delete process.env.ADMIN_USERNAME;

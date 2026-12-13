@@ -98,6 +98,14 @@ function sendJson(res, statusCode, data, extraHeaders = {}, noStore = true) {
 async function readJsonBody(req, maxBytes = 1024 * 1024) {
   // Vercel / Express style pre-parsed req.body support
   if (req.body !== undefined) {
+    if (Buffer.isBuffer(req.body)) {
+      try {
+        const raw = req.body.toString("utf8");
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        throw new Error("Invalid JSON");
+      }
+    }
     if (typeof req.body === "object" && req.body !== null) return req.body;
     if (typeof req.body === "string") {
       try {
@@ -202,14 +210,15 @@ function resolvePathname(req) {
 
 function getEnvAdminConfig() {
   const username = (process.env.ADMIN_USERNAME || process.env.SLC_ADMIN_USERNAME || "").trim();
-  const rawPassword = process.env.ADMIN_PASSWORD || process.env.SLC_ADMIN_PASSWORD || "";
+  const rawPassword = (process.env.ADMIN_PASSWORD || process.env.SLC_ADMIN_PASSWORD || "").replace(/[\r\n]+$/, "");
   const preHashed = (process.env.ADMIN_PASSWORD_HASH || "").trim();
   const hasValidHash =
     Boolean(preHashed) &&
     preHashed.includes(":") &&
     /^[0-9a-f]+$/i.test(preHashed.split(":")[0]) &&
     /^[0-9a-f]+$/i.test(preHashed.split(":")[1]);
-  return { username, rawPassword, preHashed, hasValidHash };
+  const envAdminConfigured = Boolean(username && (hasValidHash || rawPassword.length >= 10));
+  return { username, rawPassword, preHashed, hasValidHash, envAdminConfigured };
 }
 
 async function verifyEnvAdminFallback(username, password) {
@@ -279,11 +288,13 @@ async function handleRequest(req, res) {
     // 2. Health check endpoint
     if (req.method === "GET" && pathname === "/api/health") {
       const adminConfigured = store.isConfigured ? (await store.countAdmins()) > 0 : false;
+      const envCfg = getEnvAdminConfig();
       return sendJson(res, 200, {
         ok: true,
         mode: store.mode,
         dbConfigured: store.isConfigured,
         adminConfigured,
+        envAdminConfigured: envCfg.envAdminConfigured,
         sessionSecretConfigured: isSessionSecretConfigured()
       });
     }
@@ -504,8 +515,8 @@ async function handleRequest(req, res) {
 
       if (!valid || !user) {
         const adminCount = await store.countAdmins();
+        const envCfg = getEnvAdminConfig();
         if (adminCount === 0) {
-          const envCfg = getEnvAdminConfig();
           if (envCfg.username && envCfg.rawPassword && envCfg.rawPassword.length < 10 && !envCfg.hasValidHash) {
             return sendJson(res, 503, {
               error:
@@ -516,6 +527,17 @@ async function handleRequest(req, res) {
             error:
               "No administrator account exists in the production database yet. Set ADMIN_USERNAME and ADMIN_PASSWORD (min 10 chars) or ADMIN_PASSWORD_HASH in Vercel Environment Variables and redeploy, or run node backend/setup-admin.js against DATABASE_URL."
           });
+        }
+        if (
+          envCfg.username &&
+          username.toLowerCase() === envCfg.username.toLowerCase() &&
+          envCfg.rawPassword &&
+          envCfg.rawPassword.length < 10 &&
+          !envCfg.hasValidHash
+        ) {
+          console.warn(
+            "[Sahaaya Auth] ADMIN_PASSWORD fallback was skipped because ADMIN_PASSWORD is shorter than 10 characters."
+          );
         }
         return sendJson(res, 401, { error: "Invalid username or password." });
       }
