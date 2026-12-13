@@ -23,7 +23,7 @@ This repository supports three deployment modes cleanly from one codebase:
 1. **Vercel Full-Stack Serverless + PostgreSQL (`sahaayalifecare.vercel.app`)**
    - [vercel.json](file:///e:/Sahaaya%20Life%20Care/vercel.json) serves static assets (`index.html`, `privacy.html`, `terms.html`, `assets/*`, `data/*`) directly from Vercel's CDN and routes `/api/*`, `/admin*`, `/uploads/*`, and `/assets/js/runtime-config.js` to the serverless function [api/index.js](file:///e:/Sahaaya%20Life%20Care/api/index.js) → [backend/app.js](file:///e:/Sahaaya%20Life%20Care/backend/app.js).
    - Uses **PostgreSQL** (`pg`) via `DATABASE_URL` / `POSTGRES_URL` for persistent customer accounts, enquiries/bookings, personal assistants, confirmed appointments, site configuration, and uploaded promotional images.
-2. **Local Node.js + SQLite Development (`npm start`)**
+2. **Local Node.js + SQLite Development (`npm run start:local`)**
    - Uses [backend/server.js](file:///e:/Sahaaya%20Life%20Care/backend/server.js) + SQLite ([backend/data/sahaaya.sqlite](file:///e:/Sahaaya%20Life%20Care/backend/data/sahaaya.sqlite)) automatically when `DATABASE_URL` is not set.
 3. **GitHub Pages Static Hosting**
    - Serves the root static files with [assets/js/runtime-config.js](file:///e:/Sahaaya%20Life%20Care/assets/js/runtime-config.js) (`backendEnabled: false`), using WhatsApp enquiries and click-to-call links.
@@ -81,7 +81,7 @@ npm install
 node backend/setup-admin.js admin
 
 # Start local full-stack server (http://127.0.0.1:3000)
-npm start
+npm run start:local
 
 # Run automated API, auth, validation & serverless smoke tests
 npm test
