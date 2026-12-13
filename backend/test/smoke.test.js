@@ -42,7 +42,7 @@ test.after(async () => {
 });
 
 test("Public pages, official logo, social links, and service areas load without Care Buddy branding", async () => {
-  const pages = ["/", "/privacy.html", "/terms.html", "/data/site-config.json"];
+  const pages = ["/", "/privacy.html", "/terms.html", "/data/site-config.json", "/robots.txt", "/sitemap.xml", "/google9c639f6a815a03ea.html"];
   for (const route of pages) {
     const res = await fetch(`${baseUrl}${route}`);
     assert.equal(res.status, 200, `Expected 200 for ${route}`);
