@@ -32,6 +32,8 @@ test.after(async () => {
   if (server) {
     await new Promise((resolve) => server.close(resolve));
   }
+  const store = await getStore();
+  await store.close();
   resetCachedStore();
   for (const suffix of ["", "-wal", "-shm"]) {
     const file = `${tmpDb}${suffix}`;
@@ -256,4 +258,128 @@ test("Customer registration, login, bookings, assistant management, admin update
     })
   });
   assert.equal(apptRes.status, 201);
+});
+
+test("Admin login diagnostics, env seeding, setup-admin.js, and scrypt hashing behave securely", async () => {
+  const { spawnSync } = require("node:child_process");
+  const { handleRequest } = require("../app");
+  const isolatedDb = path.join(os.tmpdir(), `sahaaya-admin-auth-${Date.now()}.sqlite`);
+  const prevEnv = {
+    SLC_DB_PATH: process.env.SLC_DB_PATH,
+    ADMIN_USERNAME: process.env.ADMIN_USERNAME,
+    ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
+    ADMIN_PASSWORD_HASH: process.env.ADMIN_PASSWORD_HASH,
+    SLC_ADMIN_USERNAME: process.env.SLC_ADMIN_USERNAME,
+    SLC_ADMIN_PASSWORD: process.env.SLC_ADMIN_PASSWORD
+  };
+
+  let authSrv;
+  try {
+    // Close existing cached store cleanly before temporarily switching SLC_DB_PATH on Windows
+    const prevStore = await getStore();
+    await prevStore.close();
+    resetCachedStore();
+
+    process.env.SLC_DB_PATH = isolatedDb;
+    delete process.env.ADMIN_USERNAME;
+    delete process.env.ADMIN_PASSWORD;
+    delete process.env.ADMIN_PASSWORD_HASH;
+    delete process.env.SLC_ADMIN_USERNAME;
+    delete process.env.SLC_ADMIN_PASSWORD;
+
+    authSrv = http.createServer((req, res) => handleRequest(req, res));
+    await new Promise((resolve) => authSrv.listen(0, "127.0.0.1", resolve));
+    const authUrl = `http://127.0.0.1:${authSrv.address().port}`;
+
+    // 1. Empty admin_users table reports 503 setup diagnostic + adminConfigured: false
+    const healthEmpty = await (await fetch(`${authUrl}/api/health`)).json();
+    assert.equal(healthEmpty.adminConfigured, false);
+
+    const noAdminRes = await fetch(`${authUrl}/api/admin/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "admin", password: "SomePassword123!" })
+    });
+    assert.equal(noAdminRes.status, 503);
+    const noAdminBody = await noAdminRes.json();
+    assert.match(noAdminBody.error, /No administrator account exists/i);
+
+    // 2. Short ADMIN_PASSWORD (< 10 chars) yields explicit 503 min-length diagnostic when no admin exists
+    process.env.ADMIN_USERNAME = "admin";
+    process.env.ADMIN_PASSWORD = "short89";
+    const shortRes = await fetch(`${authUrl}/api/admin/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "admin", password: "short89" })
+    });
+    assert.equal(shortRes.status, 503);
+    const shortBody = await shortRes.json();
+    assert.match(shortBody.error, /at least 10 characters/i);
+
+    // 3. Valid 10+ char ADMIN_PASSWORD + case-insensitive username succeeds, persists scrypt hash, and works after env cleared
+    process.env.ADMIN_PASSWORD = "ValidAdminPass123!";
+    const envLoginRes = await fetch(`${authUrl}/api/admin/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "Admin", password: "ValidAdminPass123!" })
+    });
+    assert.equal(envLoginRes.status, 200);
+    const envLoginData = await envLoginRes.json();
+    assert.equal(envLoginData.authenticated, true);
+    assert.equal(envLoginData.username, "admin");
+
+    const healthReady = await (await fetch(`${authUrl}/api/health`)).json();
+    assert.equal(healthReady.adminConfigured, true);
+
+    // Clear env fallback vars: login must still succeed from persisted scrypt hash in DB
+    delete process.env.ADMIN_USERNAME;
+    delete process.env.ADMIN_PASSWORD;
+    const dbLoginRes = await fetch(`${authUrl}/api/admin/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "admin", password: "ValidAdminPass123!" })
+    });
+    assert.equal(dbLoginRes.status, 200);
+
+    // Wrong password now returns strict 401
+    const wrongRes = await fetch(`${authUrl}/api/admin/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "admin", password: "WrongPassword123!" })
+    });
+    assert.equal(wrongRes.status, 401);
+
+    // 4. Verify backend/setup-admin.js updates password cleanly via scrypt
+    const cli = spawnSync(process.execPath, [path.join(__dirname, "..", "setup-admin.js"), "admin"], {
+      env: {
+        ...process.env,
+        SLC_DB_PATH: isolatedDb,
+        ADMIN_PASSWORD: "CliUpdatedAdminPass456!"
+      },
+      encoding: "utf8"
+    });
+    assert.equal(cli.status, 0, cli.stderr || cli.stdout);
+    assert.match(cli.stdout, /Updated administrator account "admin"/);
+    assert.match(cli.stdout, /ADMIN_PASSWORD_HASH/);
+
+    const postCliLogin = await fetch(`${authUrl}/api/admin/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: "admin", password: "CliUpdatedAdminPass456!" })
+    });
+    assert.equal(postCliLogin.status, 200);
+  } finally {
+    if (authSrv) await new Promise((resolve) => authSrv.close(resolve));
+    const isolatedStore = await getStore();
+    await isolatedStore.close();
+    resetCachedStore();
+    for (const [k, v] of Object.entries(prevEnv)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    for (const suffix of ["", "-wal", "-shm"]) {
+      const f = `${isolatedDb}${suffix}`;
+      if (fs.existsSync(f)) fs.unlinkSync(f);
+    }
+  }
 });

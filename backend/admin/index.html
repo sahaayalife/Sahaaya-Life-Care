@@ -61,7 +61,7 @@
         <span class="slc-pill-label">RESTRICTED ACCESS</span>
         <h1 class="h3 fw-bold mt-3 mb-2">Administrator Sign In</h1>
         <p class="small text-secondary mb-4">
-          Sign in with an administrator account created via <code>node backend/setup-admin.js</code> or configured via <code>ADMIN_USERNAME</code> / <code>ADMIN_PASSWORD</code> environment variables.
+          Sign in with an administrator account created via <code>node backend/setup-admin.js</code> or configured via <code>ADMIN_USERNAME</code> / <code>ADMIN_PASSWORD</code> (min 10 characters) or <code>ADMIN_PASSWORD_HASH</code> in Vercel Environment Variables (redeploy after saving).
         </p>
         <div id="adminLoginError" class="alert alert-danger d-none small" role="alert"></div>
         <form id="adminLoginForm">

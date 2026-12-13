@@ -276,6 +276,8 @@ async function seedEnvAdminIfNeeded(store) {
   if (rawPassword && rawPassword.length >= 10) {
     const { saltHex, hashHex } = hashPassword(rawPassword);
     await store.upsertAdmin(username, hashHex, saltHex);
+  } else if (rawPassword) {
+    console.warn("[Sahaaya Auth] ADMIN_PASSWORD is shorter than 10 characters; admin account was not seeded.");
   }
 }
 
@@ -424,7 +426,7 @@ async function createPostgresStore(connStr) {
 
     async findAdminByUsername(username) {
       const { rows } = await pool.query(
-        "SELECT id, username, password_hash, password_salt FROM admin_users WHERE username = $1",
+        "SELECT id, username, password_hash, password_salt FROM admin_users WHERE LOWER(username) = LOWER($1) ORDER BY id ASC LIMIT 1",
         [username]
       );
       return rows[0] || null;
@@ -436,6 +438,14 @@ async function createPostgresStore(connStr) {
     },
 
     async upsertAdmin(username, hashHex, saltHex) {
+      const existing = await this.findAdminByUsername(username);
+      if (existing) {
+        await pool.query(
+          "UPDATE admin_users SET password_hash = $1, password_salt = $2 WHERE id = $3",
+          [hashHex, saltHex, existing.id]
+        );
+        return;
+      }
       await pool.query(
         `INSERT INTO admin_users (username, password_hash, password_salt)
          VALUES ($1, $2, $3)
@@ -850,7 +860,7 @@ async function createSqliteStore(dbPath) {
 
     async findAdminByUsername(username) {
       return db
-        .prepare("SELECT id, username, password_hash, password_salt FROM admin_users WHERE username = ?")
+        .prepare("SELECT id, username, password_hash, password_salt FROM admin_users WHERE LOWER(username) = LOWER(?) ORDER BY id ASC LIMIT 1")
         .get(username) || null;
     },
 
@@ -859,7 +869,9 @@ async function createSqliteStore(dbPath) {
     },
 
     async upsertAdmin(username, hashHex, saltHex) {
-      const existing = db.prepare("SELECT id FROM admin_users WHERE username = ?").get(username);
+      const existing = db
+        .prepare("SELECT id FROM admin_users WHERE LOWER(username) = LOWER(?) ORDER BY id ASC LIMIT 1")
+        .get(username);
       if (existing) {
         db.prepare("UPDATE admin_users SET password_hash = ?, password_salt = ? WHERE id = ?").run(
           hashHex,

@@ -7,7 +7,7 @@
  *   node backend/setup-admin.js <username>
  */
 const readline = require("node:readline");
-const { getStore, hashPassword } = require("./db");
+const { getStore, hashPassword, verifyPassword } = require("./db");
 
 function promptHidden(question) {
   return new Promise((resolve) => {
@@ -35,30 +35,49 @@ function promptHidden(question) {
 async function main() {
   const store = await getStore();
   if (!store.isConfigured) {
-    console.error("Error: No database configured.");
+    console.error("Error: No database configured. Set DATABASE_URL for production PostgreSQL, or unset VERCEL for local SQLite.");
     process.exit(1);
   }
 
   const argUser = process.argv[2];
-  const username = (argUser || process.env.SLC_ADMIN_USERNAME || (await promptHidden("Admin username: "))).trim();
+  const username = (
+    argUser ||
+    process.env.ADMIN_USERNAME ||
+    process.env.SLC_ADMIN_USERNAME ||
+    (await promptHidden("Admin username: "))
+  ).trim();
   if (!/^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
     console.error("Error: Username must be 3-40 characters (letters, numbers, _, ., -).");
+    await store.close();
     process.exit(1);
   }
 
-  const password = process.env.SLC_ADMIN_PASSWORD || (await promptHidden("Admin password (min 10 chars): "));
+  const password =
+    process.env.ADMIN_PASSWORD ||
+    process.env.SLC_ADMIN_PASSWORD ||
+    (await promptHidden("Admin password (min 10 chars): "));
   if (!password || password.length < 10) {
     console.error("Error: Password must be at least 10 characters.");
+    await store.close();
     process.exit(1);
   }
 
   const { saltHex, hashHex } = hashPassword(password);
   const existing = await store.findAdminByUsername(username);
-  await store.upsertAdmin(username, hashHex, saltHex);
+  const targetUsername = existing ? existing.username : username;
+  await store.upsertAdmin(targetUsername, hashHex, saltHex);
+
+  const saved = await store.findAdminByUsername(targetUsername);
+  if (!saved || !verifyPassword(password, saved.password_salt, saved.password_hash)) {
+    console.error("Error: Password verification check after save failed.");
+    await store.close();
+    process.exit(1);
+  }
+
   console.log(
-    `${existing ? "Updated" : "Created"} administrator account "${username}" in ${store.mode} database.`
+    `${existing ? "Updated" : "Created"} administrator account "${saved.username}" in ${store.mode} database.`
   );
-  console.log(`For Vercel env ADMIN_PASSWORD_HASH (optional backup): ${saltHex}:${hashHex}`);
+  console.log(`For Vercel env ADMIN_PASSWORD_HASH (optional scrypt hash): ${saltHex}:${hashHex}`);
   await store.close();
 }
 

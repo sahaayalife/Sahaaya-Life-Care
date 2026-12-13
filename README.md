@@ -53,11 +53,23 @@ In **Vercel Dashboard → Project Settings → Environment Variables** (for **Pr
 | :--- | :---: | :--- |
 | `DATABASE_URL` | **Yes** | PostgreSQL connection string (also auto-detects `POSTGRES_URL` / `NEON_DATABASE_URL` if integrated via Vercel Storage). |
 | `SLC_SESSION_SECRET` | **Yes** | Random secret string (`32+` characters) used to sign `HttpOnly` admin and customer session cookies. Generate with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. |
-| `ADMIN_USERNAME` | **Yes** | Initial administrator username (e.g. `admin`). |
-| `ADMIN_PASSWORD` or `ADMIN_PASSWORD_HASH` | **Yes** | Initial administrator password (`10+` characters), or `saltHex:hashHex` generated via `node backend/setup-admin.js`. Never put this in frontend JS. |
+| `ADMIN_USERNAME` | **Yes** | Initial administrator username (e.g. `admin`, 3–40 characters). |
+| `ADMIN_PASSWORD` or `ADMIN_PASSWORD_HASH` | **Yes** | Initial administrator password (**minimum 10 characters**), or `saltHex:hashHex` generated via `node backend/setup-admin.js`. Never put this in frontend JS. |
 | `SLC_CORS_ORIGIN` | Optional | Only needed if a separate static origin (e.g. GitHub Pages) calls this API directly. |
 
-### 4. Migrate Existing Local SQLite Data (Optional)
+> **Important:** After adding or updating Environment Variables in Vercel, click **Deployments → `...` → Redeploy** so running serverless functions receive the updated values.
+
+### 4. Create or Update Admin Account Directly in Production PostgreSQL
+If you prefer creating or resetting the administrator row directly in PostgreSQL (stored as a salted `scrypt` hash in `admin_users`), run locally with your production `DATABASE_URL`:
+
+```powershell
+$env:DATABASE_URL="postgres://USER:PASSWORD@HOST/DB?sslmode=require"
+node backend/setup-admin.js admin
+```
+
+*(You can also pass `ADMIN_USERNAME` and `ADMIN_PASSWORD` via environment variables or enter them interactively; the script prints an optional `ADMIN_PASSWORD_HASH` backup for Vercel.)*
+
+### 5. Migrate Existing Local SQLite Data (Optional)
 To preserve existing admin accounts, bookings, or configuration from `backend/data/sahaaya.sqlite` into production PostgreSQL:
 
 ```powershell
@@ -65,7 +77,7 @@ $env:DATABASE_URL="postgres://USER:PASSWORD@HOST/DB?sslmode=require"
 npm run migrate:pg
 ```
 
-### 5. Verify Production Endpoints
+### 6. Verify Production Endpoints
 After deploying on Vercel:
 - Public website: `https://sahaayalifecare.vercel.app/`
 - Health & DB check: `https://sahaayalifecare.vercel.app/api/health`

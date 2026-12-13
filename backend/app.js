@@ -198,17 +198,27 @@ function resolvePathname(req) {
   return { url, pathname: url.pathname };
 }
 
-async function verifyEnvAdminFallback(username, password) {
-  const envUser = (process.env.ADMIN_USERNAME || process.env.SLC_ADMIN_USERNAME || "").trim();
-  if (!envUser || username !== envUser) return false;
-
+function getEnvAdminConfig() {
+  const username = (process.env.ADMIN_USERNAME || process.env.SLC_ADMIN_USERNAME || "").trim();
+  const rawPassword = process.env.ADMIN_PASSWORD || process.env.SLC_ADMIN_PASSWORD || "";
   const preHashed = (process.env.ADMIN_PASSWORD_HASH || "").trim();
-  if (preHashed && preHashed.includes(":")) {
+  const hasValidHash =
+    Boolean(preHashed) &&
+    preHashed.includes(":") &&
+    /^[0-9a-f]+$/i.test(preHashed.split(":")[0]) &&
+    /^[0-9a-f]+$/i.test(preHashed.split(":")[1]);
+  return { username, rawPassword, preHashed, hasValidHash };
+}
+
+async function verifyEnvAdminFallback(username, password) {
+  const { username: envUser, rawPassword: rawEnvPass, preHashed, hasValidHash } = getEnvAdminConfig();
+  if (!envUser || username.toLowerCase() !== envUser.toLowerCase()) return false;
+
+  if (hasValidHash) {
     const [saltHex, hashHex] = preHashed.split(":");
     if (verifyPassword(password, saltHex, hashHex)) return true;
   }
 
-  const rawEnvPass = process.env.ADMIN_PASSWORD || process.env.SLC_ADMIN_PASSWORD || "";
   if (rawEnvPass && rawEnvPass.length >= 10) {
     const a = Buffer.from(password, "utf8");
     const b = Buffer.from(rawEnvPass, "utf8");
@@ -266,10 +276,12 @@ async function handleRequest(req, res) {
 
     // 2. Health check endpoint
     if (req.method === "GET" && pathname === "/api/health") {
+      const adminConfigured = store.isConfigured ? (await store.countAdmins()) > 0 : false;
       return sendJson(res, 200, {
         ok: true,
         mode: store.mode,
         dbConfigured: store.isConfigured,
+        adminConfigured,
         sessionSecretConfigured: isSessionSecretConfigured()
       });
     }
@@ -480,13 +492,29 @@ async function handleRequest(req, res) {
       let valid = user && verifyPassword(password, user.password_salt, user.password_hash);
 
       if (!valid && (await verifyEnvAdminFallback(username, password))) {
+        const { username: envUser } = getEnvAdminConfig();
+        const canonicalUsername = user ? user.username : envUser || username;
         const { saltHex, hashHex } = hashPassword(password);
-        await store.upsertAdmin(username, hashHex, saltHex);
-        user = await store.findAdminByUsername(username);
+        await store.upsertAdmin(canonicalUsername, hashHex, saltHex);
+        user = await store.findAdminByUsername(canonicalUsername);
         valid = Boolean(user);
       }
 
       if (!valid || !user) {
+        const adminCount = await store.countAdmins();
+        if (adminCount === 0) {
+          const envCfg = getEnvAdminConfig();
+          if (envCfg.username && envCfg.rawPassword && envCfg.rawPassword.length < 10 && !envCfg.hasValidHash) {
+            return sendJson(res, 503, {
+              error:
+                "Administrator account was not created: ADMIN_PASSWORD must be at least 10 characters (or set ADMIN_PASSWORD_HASH). Update Vercel Environment Variables and redeploy, or run node backend/setup-admin.js against DATABASE_URL."
+            });
+          }
+          return sendJson(res, 503, {
+            error:
+              "No administrator account exists in the production database yet. Set ADMIN_USERNAME and ADMIN_PASSWORD (min 10 chars) or ADMIN_PASSWORD_HASH in Vercel Environment Variables and redeploy, or run node backend/setup-admin.js against DATABASE_URL."
+          });
+        }
         return sendJson(res, 401, { error: "Invalid username or password." });
       }
       return sendJson(
