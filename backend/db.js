@@ -7,15 +7,28 @@ const DEFAULT_DB_PATH = path.join(DATA_DIR, "sahaaya.sqlite");
 const DEFAULT_SITE_CONFIG_PATH = path.join(__dirname, "..", "data", "site-config.json");
 
 function getPostgresUrl() {
-  return (
+  const direct =
     process.env.DATABASE_URL ||
     process.env.POSTGRES_URL ||
+    process.env.DATABASE_URL_POOLED ||
     process.env.POSTGRES_PRISMA_URL ||
     process.env.DATABASE_POSTGRES_URL ||
+    process.env.STORAGE_DATABASE_URL ||
+    process.env.STORAGE_POSTGRES_URL ||
     process.env.NEON_DATABASE_URL ||
     process.env.SUPABASE_DB_URL ||
-    ""
-  ).trim();
+    process.env.DATABASE_URL_UNPOOLED ||
+    process.env.POSTGRES_URL_NON_POOLING ||
+    "";
+  if (direct.trim()) return direct.trim();
+
+  // Support custom Vercel Storage / Neon integration prefixes (e.g. MYPREFIX_DATABASE_URL)
+  for (const [key, val] of Object.entries(process.env)) {
+    if (/(?:_DATABASE_URL|_POSTGRES_URL)$/.test(key) && typeof val === "string" && /^postgres(?:ql)?:\/\//i.test(val.trim())) {
+      return val.trim();
+    }
+  }
+  return "";
 }
 
 const EMBEDDED_DEFAULT_SITE_CONFIG = {
