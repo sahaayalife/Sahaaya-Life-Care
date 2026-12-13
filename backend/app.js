@@ -130,7 +130,7 @@ async function readJsonBody(req, maxBytes = 1024 * 1024) {
   });
 }
 
-function serveFileSafe(res, rootDir, relPath, noStore = false) {
+async function serveFileSafe(res, rootDir, relPath, noStore = false) {
   const normalized = path.normalize(relPath).replace(/^(\.\.(\/|\\|$))+/, "");
   const fullPath = path.resolve(rootDir, normalized);
   if (!fullPath.startsWith(rootDir + path.sep) && fullPath !== rootDir) {
@@ -138,18 +138,27 @@ function serveFileSafe(res, rootDir, relPath, noStore = false) {
     res.end("Forbidden");
     return;
   }
-  fs.stat(fullPath, (err, stats) => {
-    if (err || !stats.isFile()) {
+  try {
+    const stats = await fs.promises.stat(fullPath);
+    if (!stats.isFile()) {
       res.writeHead(404);
       res.end("Not Found");
       return;
     }
+    const data = await fs.promises.readFile(fullPath);
     const ext = path.extname(fullPath).toLowerCase();
     const mime = MIME_TYPES[ext] || "application/octet-stream";
     setSecurityHeaders(res, noStore);
     res.writeHead(200, { "Content-Type": mime });
-    fs.createReadStream(fullPath).pipe(res);
-  });
+    res.end(data);
+  } catch {
+    if (!res.headersSent) {
+      res.writeHead(404);
+      res.end("Not Found");
+    } else if (!res.writableEnded) {
+      res.end();
+    }
+  }
 }
 
 function detectImageType(buf) {
@@ -721,10 +730,10 @@ async function handleRequest(req, res) {
 
     // 8. Admin Dashboard UI
     if (pathname === "/admin" || pathname === "/admin/") {
-      return serveFileSafe(res, ADMIN_ROOT, "index.html", true);
+      return await serveFileSafe(res, ADMIN_ROOT, "index.html", true);
     }
     if (pathname.startsWith("/admin/")) {
-      return serveFileSafe(res, ADMIN_ROOT, pathname.slice("/admin/".length), true);
+      return await serveFileSafe(res, ADMIN_ROOT, pathname.slice("/admin/".length), true);
     }
 
     // 9. Uploaded promotional images (DB first for serverless persistence, then local disk fallback)
@@ -739,7 +748,7 @@ async function handleRequest(req, res) {
           return;
         }
       }
-      return serveFileSafe(res, LOCAL_UPLOADS_ROOT, filename, false);
+      return await serveFileSafe(res, LOCAL_UPLOADS_ROOT, filename, false);
     }
 
     // 10. Block direct HTTP access to /backend source/db files
@@ -751,9 +760,9 @@ async function handleRequest(req, res) {
 
     // 11. Static public files (local server & fallback if routed directly)
     if (pathname === "/") {
-      return serveFileSafe(res, PUBLIC_ROOT, "index.html", false);
+      return await serveFileSafe(res, PUBLIC_ROOT, "index.html", false);
     }
-    return serveFileSafe(res, PUBLIC_ROOT, pathname.slice(1), false);
+    return await serveFileSafe(res, PUBLIC_ROOT, pathname.slice(1), false);
   } catch (err) {
     console.error("[Sahaaya API Error]", err);
     if (!res.headersSent) {
