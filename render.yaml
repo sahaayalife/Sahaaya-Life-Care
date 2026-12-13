@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: sahaaya-life-care
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node backend/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: SLC_SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sahaaya-life-care-db
+          property: connectionString
+
+databases:
+  - name: sahaaya-life-care-db
+    plan: free
+    databaseName: sahaaya_life_care
+    user: sahaaya_admin

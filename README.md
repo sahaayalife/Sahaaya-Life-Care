@@ -18,14 +18,16 @@
 
 ## Architecture Overview
 
-This repository supports three deployment modes cleanly from one codebase:
+This repository supports four deployment methods cleanly from one codebase:
 
 1. **Vercel Full-Stack Serverless + PostgreSQL (`sahaayalifecare.vercel.app`)**
    - [vercel.json](file:///e:/Sahaaya%20Life%20Care/vercel.json) serves static assets (`index.html`, `privacy.html`, `terms.html`, `assets/*`, `data/*`) directly from Vercel's CDN and routes `/api/*`, `/admin*`, `/uploads/*`, and `/assets/js/runtime-config.js` to the serverless function [api/index.js](file:///e:/Sahaaya%20Life%20Care/api/index.js) → [backend/app.js](file:///e:/Sahaaya%20Life%20Care/backend/app.js).
    - Uses **PostgreSQL** (`pg`) via `DATABASE_URL` / `POSTGRES_URL` for persistent customer accounts, enquiries/bookings, personal assistants, confirmed appointments, site configuration, and uploaded promotional images.
-2. **Local Node.js + SQLite Development (`npm run start:local`)**
+2. **Render Blueprint Full-Stack Node.js + PostgreSQL (`render.yaml`)**
+   - Deploy [render.yaml](file:///e:/Sahaaya%20Life%20Care/render.yaml) on Render (**New → Blueprint**) for a long-running Node.js 22 web service (`node backend/server.js`) with managed PostgreSQL and auto-generated `SLC_SESSION_SECRET`.
+3. **Local Node.js + SQLite Development (`npm run start:local`)**
    - Uses [backend/server.js](file:///e:/Sahaaya%20Life%20Care/backend/server.js) + SQLite ([backend/data/sahaaya.sqlite](file:///e:/Sahaaya%20Life%20Care/backend/data/sahaaya.sqlite)) automatically when `DATABASE_URL` is not set.
-3. **GitHub Pages Static Hosting**
+4. **GitHub Pages Static Hosting (`https://sahaayalife.github.io/Sahaaya-Life-Care/`)**
    - Serves the root static files with [assets/js/runtime-config.js](file:///e:/Sahaaya%20Life%20Care/assets/js/runtime-config.js) (`backendEnabled: false`), using WhatsApp enquiries and click-to-call links.
 
 ---
@@ -68,6 +70,15 @@ After deploying on Vercel:
 - Public website: `https://sahaayalifecare.vercel.app/`
 - Health & DB check: `https://sahaayalifecare.vercel.app/api/health`
 - Admin Dashboard: `https://sahaayalifecare.vercel.app/admin`
+
+---
+
+## Deploying to Render (Node.js 22 + PostgreSQL Blueprint)
+
+1. Push this repository (including [render.yaml](file:///e:/Sahaaya%20Life%20Care/render.yaml)) to GitHub.
+2. In Render Dashboard, click **New → Blueprint**, connect `sahaayalife/Sahaaya-Life-Care`, and approve `render.yaml`.
+3. When prompted for unsynced variables, enter your chosen `ADMIN_USERNAME` and strong `ADMIN_PASSWORD` (`10+` characters). Render automatically provisions PostgreSQL (`DATABASE_URL`) and generates `SLC_SESSION_SECRET`.
+4. Once live, verify `/`, `/api/health`, and `/admin` on your Render URL.
 
 ---
 

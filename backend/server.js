@@ -3,7 +3,12 @@ const { getStore } = require("./db");
 const { handleRequest } = require("./app");
 
 const PORT = Number(process.env.PORT || 3000);
-const HOST = process.env.HOST || (process.env.VERCEL === "1" ? "" : "127.0.0.1");
+const HOST =
+  process.env.HOST !== undefined
+    ? process.env.HOST
+    : process.env.VERCEL === "1" || process.env.RENDER === "true" || (process.env.PORT && process.env.PORT !== "0" && process.env.PORT !== "3000")
+      ? ""
+      : "127.0.0.1";
 
 function startServer() {
   const server = http.createServer((req, res) => {
