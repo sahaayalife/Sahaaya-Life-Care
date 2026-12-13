@@ -1,0 +1,18 @@
+{
+  "name": "sahaaya-life-care",
+  "version": "1.0.0",
+  "description": "Sahaaya Life Care website, serverless API, customer portal, and admin dashboard",
+  "private": true,
+  "scripts": {
+    "start": "node backend/server.js",
+    "test": "node --test backend/test/smoke.test.js",
+    "setup-admin": "node backend/setup-admin.js",
+    "migrate:pg": "node backend/migrate-sqlite-to-postgres.js"
+  },
+  "dependencies": {
+    "pg": "^8.16.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

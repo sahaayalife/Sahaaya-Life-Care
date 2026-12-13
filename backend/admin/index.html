@@ -61,7 +61,7 @@
         <span class="slc-pill-label">RESTRICTED ACCESS</span>
         <h1 class="h3 fw-bold mt-3 mb-2">Administrator Sign In</h1>
         <p class="small text-secondary mb-4">
-          Sign in with an administrator account created via <code>node backend/setup-admin.js</code>.
+          Sign in with an administrator account created via <code>node backend/setup-admin.js</code> or configured via <code>ADMIN_USERNAME</code> / <code>ADMIN_PASSWORD</code> environment variables.
         </p>
         <div id="adminLoginError" class="alert alert-danger d-none small" role="alert"></div>
         <form id="adminLoginForm">
@@ -87,7 +87,8 @@
           <span class="small text-secondary">Signed in as: <strong id="adminUserLabel" style="color: var(--slc-navy);"></strong></span>
         </div>
         <ul class="nav nav-pills gap-2" id="adminTabs" role="tablist">
-          <li class="nav-item"><button class="nav-link active" data-tab="enquiries" type="button">Enquiries</button></li>
+          <li class="nav-item"><button class="nav-link active" data-tab="enquiries" type="button">Enquiries &amp; Bookings</button></li>
+          <li class="nav-item"><button class="nav-link" data-tab="assistants" type="button">Personal Assistants</button></li>
           <li class="nav-item"><button class="nav-link" data-tab="appointments" type="button">Confirmed Appointments</button></li>
           <li class="nav-item"><button class="nav-link" data-tab="areas-contacts" type="button">Areas &amp; Contacts</button></li>
           <li class="nav-item"><button class="nav-link" data-tab="services" type="button">Services</button></li>
@@ -118,7 +119,61 @@
         </div>
       </div>
 
-      <!-- TAB 2: Confirmed Appointments -->
+      <!-- TAB 2: Personal Assistants -->
+      <div id="tab-assistants" class="admin-tab-pane d-none">
+        <div class="row g-4">
+          <div class="col-12 col-lg-5">
+            <div class="slc-enquiry-card">
+              <h2 class="h5 fw-bold mb-3" style="color: var(--slc-navy);">Add Personal Assistant / Coordinator</h2>
+              <form id="assistantCreateForm" class="vstack gap-2">
+                <div>
+                  <label for="astName" class="form-label slc-form-label">Full Name *</label>
+                  <input id="astName" type="text" class="form-control slc-form-control" required />
+                </div>
+                <div>
+                  <label for="astRole" class="form-label slc-form-label">Primary Service Role *</label>
+                  <select id="astRole" class="form-select slc-form-control" required>
+                    <option value="Personal Assistance">Personal Assistance</option>
+                    <option value="Health Representative">Health Representative</option>
+                    <option value="Personal Driver">Personal Driver</option>
+                    <option value="Daily Life Assistance">Daily Life Assistance</option>
+                    <option value="Appointment Support">Appointment Support</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="astPhone" class="form-label slc-form-label">Mobile Number *</label>
+                  <input id="astPhone" type="tel" class="form-control slc-form-control" placeholder="10-digit mobile number" required />
+                </div>
+                <div>
+                  <label for="astArea" class="form-label slc-form-label">Service Area</label>
+                  <input id="astArea" type="text" class="form-control slc-form-control" placeholder="e.g., Thodupuzha, Muvattupuzha" />
+                </div>
+                <div>
+                  <label for="astStatus" class="form-label slc-form-label">Availability Status *</label>
+                  <select id="astStatus" class="form-select slc-form-control" required>
+                    <option value="Available">Available</option>
+                    <option value="Busy">Busy</option>
+                    <option value="Inactive">Inactive</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="astNotes" class="form-label slc-form-label">Notes</label>
+                  <textarea id="astNotes" rows="2" class="form-control slc-form-control"></textarea>
+                </div>
+                <button type="submit" class="slc-btn-primary mt-2">Save Personal Assistant</button>
+              </form>
+            </div>
+          </div>
+          <div class="col-12 col-lg-7">
+            <div class="slc-enquiry-card">
+              <h2 class="h5 fw-bold mb-3" style="color: var(--slc-navy);">Personal Assistants &amp; Support Team</h2>
+              <div id="assistantsList" class="vstack gap-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Confirmed Appointments -->
       <div id="tab-appointments" class="admin-tab-pane d-none">
         <div class="row g-4">
           <div class="col-12 col-lg-5">

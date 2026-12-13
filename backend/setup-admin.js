@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
  * CLI script to create or update an authorized Sahaaya Life Care administrator account.
+ * Works with local SQLite or production PostgreSQL (when DATABASE_URL is set).
+ *
  * Usage:
  *   node backend/setup-admin.js <username>
- *   (or with SLC_ADMIN_PASSWORD environment variable, or interactive hidden prompt)
  */
 const readline = require("node:readline");
-const { createDatabase, hashPassword } = require("./db");
+const { getStore, hashPassword } = require("./db");
 
 function promptHidden(question) {
   return new Promise((resolve) => {
@@ -32,7 +33,12 @@ function promptHidden(question) {
 }
 
 async function main() {
-  const db = createDatabase();
+  const store = await getStore();
+  if (!store.isConfigured) {
+    console.error("Error: No database configured.");
+    process.exit(1);
+  }
+
   const argUser = process.argv[2];
   const username = (argUser || process.env.SLC_ADMIN_USERNAME || (await promptHidden("Admin username: "))).trim();
   if (!/^[a-zA-Z0-9_.-]{3,40}$/.test(username)) {
@@ -47,22 +53,13 @@ async function main() {
   }
 
   const { saltHex, hashHex } = hashPassword(password);
-  const existing = db.prepare("SELECT id FROM admin_users WHERE username = ?").get(username);
-  if (existing) {
-    db.prepare("UPDATE admin_users SET password_hash = ?, password_salt = ? WHERE id = ?").run(
-      hashHex,
-      saltHex,
-      existing.id
-    );
-    console.log(`Updated administrator account "${username}".`);
-  } else {
-    db.prepare("INSERT INTO admin_users (username, password_hash, password_salt) VALUES (?, ?, ?)").run(
-      username,
-      hashHex,
-      saltHex
-    );
-    console.log(`Created administrator account "${username}".`);
-  }
+  const existing = await store.findAdminByUsername(username);
+  await store.upsertAdmin(username, hashHex, saltHex);
+  console.log(
+    `${existing ? "Updated" : "Created"} administrator account "${username}" in ${store.mode} database.`
+  );
+  console.log(`For Vercel env ADMIN_PASSWORD_HASH (optional backup): ${saltHex}:${hashHex}`);
+  await store.close();
 }
 
 main().catch((err) => {

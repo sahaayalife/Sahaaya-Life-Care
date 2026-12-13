@@ -1,13 +1,14 @@
 {
   "name": "sahaaya-life-care-backend",
   "version": "1.0.0",
-  "description": "Optional Node.js + SQLite backend and secure Admin Dashboard for Sahaaya Life Care",
+  "description": "Backend API and secure Admin Dashboard for Sahaaya Life Care",
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "setup-admin": "node setup-admin.js"
+    "setup-admin": "node setup-admin.js",
+    "migrate:pg": "node migrate-sqlite-to-postgres.js"
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=20.0.0"
   }
 }

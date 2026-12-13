@@ -2,6 +2,7 @@
   "use strict";
 
   let currentConfig = null;
+  let currentAssistants = [];
   let adminUsername = "";
 
   const ENQUIRY_STATUSES = [
@@ -13,6 +14,7 @@
     "Cancelled"
   ];
 
+  const ASSISTANT_STATUSES = ["Available", "Busy", "Inactive"];
   const APPOINTMENT_STATUSES = ["Scheduled", "Completed", "Cancelled"];
 
   async function apiFetch(url, options = {}) {
@@ -74,6 +76,7 @@
     document.getElementById("adminDashboardSection").classList.remove("d-none");
     document.getElementById("adminLogoutBtn").classList.remove("d-none");
     document.getElementById("adminUserLabel").textContent = adminUsername;
+    await loadAssistants();
     await Promise.all([loadEnquiries(), loadAppointments(), loadConfig()]);
   }
 
@@ -115,7 +118,9 @@
       title.textContent = `${enq.full_name} · ${enq.mobile_number} (${enq.reference_id})`;
       const meta = document.createElement("div");
       meta.className = "small text-secondary";
-      meta.textContent = `${enq.service_required} · ${enq.district}, ${enq.location_town} · Requested: ${enq.preferred_date} ${enq.preferred_time} · Contact via: ${enq.preferred_contact_method}`;
+      meta.textContent = `${enq.service_required} · ${enq.district}, ${enq.location_town} · Requested: ${enq.preferred_date} ${enq.preferred_time} · Contact via: ${enq.preferred_contact_method}${
+        enq.assigned_assistant_name ? ` · Assigned: ${enq.assigned_assistant_name}` : ""
+      }`;
       left.append(title, meta);
 
       const badge = document.createElement("span");
@@ -132,7 +137,7 @@
       controls.className = "row g-2 align-items-end";
 
       const statusCol = document.createElement("div");
-      statusCol.className = "col-12 col-md-3";
+      statusCol.className = "col-12 col-md-2";
       const statusSel = document.createElement("select");
       statusSel.className = "form-select form-select-sm";
       for (const st of ENQUIRY_STATUSES) {
@@ -144,8 +149,25 @@
       }
       statusCol.appendChild(statusSel);
 
+      const astCol = document.createElement("div");
+      astCol.className = "col-12 col-md-3";
+      const astSel = document.createElement("select");
+      astSel.className = "form-select form-select-sm";
+      const noneOpt = document.createElement("option");
+      noneOpt.value = "";
+      noneOpt.textContent = "-- Assign Assistant --";
+      astSel.appendChild(noneOpt);
+      for (const ast of currentAssistants) {
+        const opt = document.createElement("option");
+        opt.value = String(ast.id);
+        opt.textContent = `${ast.full_name} (${ast.availability_status})`;
+        if (Number(enq.assigned_assistant_id) === Number(ast.id)) opt.selected = true;
+        astSel.appendChild(opt);
+      }
+      astCol.appendChild(astSel);
+
       const notesCol = document.createElement("div");
-      notesCol.className = "col-12 col-md-5";
+      notesCol.className = "col-12 col-md-3";
       const notesInput = document.createElement("input");
       notesInput.type = "text";
       notesInput.className = "form-control form-control-sm";
@@ -163,7 +185,11 @@
         try {
           await apiFetch(`/api/admin/enquiries/${enq.id}`, {
             method: "PATCH",
-            body: JSON.stringify({ status: statusSel.value, adminNotes: notesInput.value })
+            body: JSON.stringify({
+              status: statusSel.value,
+              adminNotes: notesInput.value,
+              assignedAssistantId: astSel.value ? Number(astSel.value) : null
+            })
           });
           showToast(`Updated enquiry ${enq.reference_id} to "${statusSel.value}".`);
           await loadEnquiries();
@@ -184,13 +210,112 @@
         document.getElementById("apptDate").value = enq.preferred_date;
         document.getElementById("apptTime").value = enq.preferred_time;
         document.getElementById("apptLocation").value = `${enq.location_town}, ${enq.district}`;
+        document.getElementById("apptStaff").value = enq.assigned_assistant_name || "";
         document.getElementById("apptNotes").value = enq.description;
         switchTab("appointments");
       });
 
       btnCol.append(saveBtn, promoteBtn);
-      controls.append(statusCol, notesCol, btnCol);
+      controls.append(statusCol, astCol, notesCol, btnCol);
       card.append(top, desc, controls);
+      list.appendChild(card);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Personal Assistants Tab
+     ------------------------------------------------------------------------ */
+  async function loadAssistants() {
+    const data = await apiFetch("/api/admin/assistants");
+    currentAssistants = data.assistants || [];
+    renderAssistants(currentAssistants);
+  }
+
+  function renderAssistants(items) {
+    const list = document.getElementById("assistantsList");
+    if (!list) return;
+    list.textContent = "";
+    if (items.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "text-secondary mb-0";
+      empty.textContent = "No personal assistants added yet.";
+      list.appendChild(empty);
+      return;
+    }
+
+    for (const ast of items) {
+      const card = document.createElement("div");
+      card.className = "p-3 border rounded-4 bg-light";
+
+      const top = document.createElement("div");
+      top.className = "d-flex justify-content-between align-items-start gap-2 mb-1";
+      const title = document.createElement("div");
+      title.className = "fw-bold";
+      title.textContent = `${ast.full_name} · ${ast.role_type}`;
+      const badge = document.createElement("span");
+      badge.className = `slc-status-badge ${
+        ast.availability_status === "Available" ? "status-Confirmed" : "status-Availability Checking"
+      }`;
+      badge.textContent = ast.availability_status;
+      top.append(title, badge);
+
+      const meta = document.createElement("div");
+      meta.className = "small text-secondary mb-2";
+      meta.textContent = `Phone: ${ast.phone}${ast.service_area ? ` · Area: ${ast.service_area}` : ""}`;
+
+      const notes = document.createElement("div");
+      notes.className = "small mb-2";
+      notes.textContent = ast.notes || "";
+
+      const row = document.createElement("div");
+      row.className = "d-flex flex-wrap gap-2";
+
+      const sel = document.createElement("select");
+      sel.className = "form-select form-select-sm";
+      sel.style.width = "auto";
+      for (const st of ASSISTANT_STATUSES) {
+        const opt = document.createElement("option");
+        opt.value = st;
+        opt.textContent = st;
+        if (st === ast.availability_status) opt.selected = true;
+        sel.appendChild(opt);
+      }
+
+      const updBtn = document.createElement("button");
+      updBtn.type = "button";
+      updBtn.className = "btn btn-sm btn-primary";
+      updBtn.textContent = "Update Status";
+      updBtn.addEventListener("click", async () => {
+        try {
+          await apiFetch(`/api/admin/assistants/${ast.id}`, {
+            method: "PATCH",
+            body: JSON.stringify({ availabilityStatus: sel.value })
+          });
+          showToast(`Updated ${ast.full_name} to ${sel.value}.`);
+          await loadAssistants();
+          await loadEnquiries();
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-sm btn-outline-danger";
+      delBtn.textContent = "Remove";
+      delBtn.addEventListener("click", async () => {
+        try {
+          await apiFetch(`/api/admin/assistants/${ast.id}`, { method: "DELETE" });
+          showToast("Assistant removed.");
+          await loadAssistants();
+          await loadEnquiries();
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      });
+
+      row.append(sel, updBtn, delBtn);
+      card.append(top, meta, notes, row);
       list.appendChild(card);
     }
   }
@@ -463,6 +588,29 @@
 
     document.getElementById("enqRefreshBtn").addEventListener("click", loadEnquiries);
     document.getElementById("enqFilterStatus").addEventListener("change", loadEnquiries);
+
+    document.getElementById("assistantCreateForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch("/api/admin/assistants", {
+          method: "POST",
+          body: JSON.stringify({
+            fullName: document.getElementById("astName").value,
+            roleType: document.getElementById("astRole").value,
+            phone: document.getElementById("astPhone").value,
+            serviceArea: document.getElementById("astArea").value,
+            availabilityStatus: document.getElementById("astStatus").value,
+            notes: document.getElementById("astNotes").value
+          })
+        });
+        e.target.reset();
+        showToast("Personal assistant saved.");
+        await loadAssistants();
+        await loadEnquiries();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
 
     document.getElementById("apptCreateForm").addEventListener("submit", async (e) => {
       e.preventDefault();

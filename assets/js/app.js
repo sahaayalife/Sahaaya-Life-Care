@@ -894,6 +894,7 @@
           const data = await response.json().catch(() => ({}));
           if (response.ok && data.referenceId) {
             backendNotice = `Your enquiry (Reference: ${data.referenceId}) has been recorded for availability review. This is not yet a confirmed booking — our team will contact you shortly. Opening WhatsApp below does not automatically send a message; you must confirm sending it inside WhatsApp.`;
+            refreshCustomerBookingsIfSignedIn();
           } else {
             backendNotice =
               "We could not record the enquiry on the server right now, so please send the prepared WhatsApp message or call us directly.";
@@ -935,6 +936,255 @@
     });
   }
 
+  /* ------------------------------------------------------------------------
+     Customer Portal (Registration, Login & Live Booking Status)
+     ------------------------------------------------------------------------ */
+  let currentCustomer = null;
+
+  function showCustomerAlert(message, isError = true) {
+    const errEl = document.getElementById("slcCustAuthAlert");
+    const infoEl = document.getElementById("slcCustInfoAlert");
+    if (!errEl || !infoEl) return;
+    errEl.classList.add("d-none");
+    infoEl.classList.add("d-none");
+    if (!message) return;
+    const target = isError ? errEl : infoEl;
+    target.textContent = message;
+    target.classList.remove("d-none");
+  }
+
+  function applyCustomerToEnquiryForm(customer) {
+    if (!customer) return;
+    const nameEl = document.getElementById("enquiryName");
+    const phoneEl = document.getElementById("enquiryPhone");
+    const distEl = document.getElementById("enquiryDistrict");
+    const locEl = document.getElementById("enquiryLocation");
+    if (nameEl && !nameEl.value) nameEl.value = customer.fullName || "";
+    if (phoneEl && !phoneEl.value) phoneEl.value = customer.phone || "";
+    if (locEl && !locEl.value && customer.locationTown) locEl.value = customer.locationTown;
+    if (distEl && !distEl.value && customer.district) {
+      for (const opt of distEl.options) {
+        if (opt.value.toLowerCase() === customer.district.toLowerCase()) {
+          distEl.value = opt.value;
+          break;
+        }
+      }
+    }
+  }
+
+  async function refreshCustomerBookingsIfSignedIn() {
+    if (!currentCustomer) return;
+    const runtime = window.SAHAAYA_RUNTIME || { backendEnabled: false, apiBaseUrl: "" };
+    if (!runtime.backendEnabled) return;
+    const base = String(runtime.apiBaseUrl || "").replace(/\/$/, "");
+    const list = document.getElementById("slcCustBookingsList");
+    if (!list) return;
+
+    try {
+      const res = await fetch(`${base}/api/customer/bookings`, { credentials: "same-origin" });
+      if (!res.ok) return;
+      const data = await res.json();
+      const bookings = data.bookings || [];
+      list.textContent = "";
+      if (bookings.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "small text-secondary mb-0";
+        empty.textContent = "You have not submitted any bookings while signed in yet. Use the form above to request support.";
+        list.appendChild(empty);
+        return;
+      }
+
+      for (const b of bookings) {
+        const row = document.createElement("div");
+        row.className = "p-3 rounded-3 border bg-white";
+
+        const top = document.createElement("div");
+        top.className = "d-flex flex-wrap justify-content-between align-items-center gap-2";
+
+        const title = document.createElement("div");
+        title.className = "fw-bold small";
+        title.style.color = "var(--slc-navy)";
+        title.textContent = `${b.service_required} · ${b.preferred_date} ${b.preferred_time} (${b.reference_id})`;
+
+        const badge = document.createElement("span");
+        badge.className = "badge rounded-pill";
+        badge.style.backgroundColor = b.status === "Confirmed" ? "var(--slc-leaf-green)" : "var(--slc-blue)";
+        badge.style.color = "#FFFFFF";
+        badge.textContent = b.status;
+
+        top.append(title, badge);
+
+        const meta = document.createElement("div");
+        meta.className = "small text-secondary mt-1";
+        meta.textContent = `Location: ${b.location_town}, ${b.district}${
+          b.assigned_assistant_name ? ` · Assigned Assistant: ${b.assigned_assistant_name}` : ""
+        }`;
+
+        row.append(top, meta);
+
+        if (b.status !== "Completed" && b.status !== "Cancelled") {
+          const cancelBtn = document.createElement("button");
+          cancelBtn.type = "button";
+          cancelBtn.className = "btn btn-sm btn-outline-danger mt-2";
+          cancelBtn.textContent = "Cancel Request";
+          cancelBtn.addEventListener("click", async () => {
+            const cRes = await fetch(`${base}/api/customer/bookings/${b.id}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              credentials: "same-origin",
+              body: JSON.stringify({ status: "Cancelled" })
+            });
+            if (cRes.ok) {
+              showCustomerAlert(`Booking ${b.reference_id} cancelled.`, false);
+              refreshCustomerBookingsIfSignedIn();
+            }
+          });
+          row.appendChild(cancelBtn);
+        }
+
+        list.appendChild(row);
+      }
+    } catch {
+      // ignore transient errors
+    }
+  }
+
+  function renderCustomerPortalState() {
+    const guestPanel = document.getElementById("slcCustGuestPanel");
+    const signedPanel = document.getElementById("slcCustSignedInPanel");
+    const logoutBtn = document.getElementById("slcCustLogoutBtn");
+    if (!guestPanel || !signedPanel || !logoutBtn) return;
+
+    if (currentCustomer) {
+      guestPanel.classList.add("d-none");
+      signedPanel.classList.remove("d-none");
+      logoutBtn.classList.remove("d-none");
+      setText("slcCustGreetingName", currentCustomer.fullName);
+      setText(
+        "slcCustGreetingMeta",
+        `${currentCustomer.phone}${currentCustomer.email ? ` · ${currentCustomer.email}` : ""}`
+      );
+      applyCustomerToEnquiryForm(currentCustomer);
+      refreshCustomerBookingsIfSignedIn();
+    } else {
+      guestPanel.classList.remove("d-none");
+      signedPanel.classList.add("d-none");
+      logoutBtn.classList.add("d-none");
+    }
+  }
+
+  async function setupCustomerPortal() {
+    const portal = document.getElementById("slcCustomerPortalCard");
+    if (!portal) return;
+
+    const runtime = window.SAHAAYA_RUNTIME || { backendEnabled: false, apiBaseUrl: "" };
+    if (!runtime.backendEnabled) {
+      portal.classList.add("d-none");
+      return;
+    }
+    portal.classList.remove("d-none");
+    const base = String(runtime.apiBaseUrl || "").replace(/\/$/, "");
+
+    const loginBtn = document.getElementById("slcShowCustLoginBtn");
+    const regBtn = document.getElementById("slcShowCustRegisterBtn");
+    const loginForm = document.getElementById("slcCustLoginForm");
+    const regForm = document.getElementById("slcCustRegisterForm");
+
+    loginBtn?.addEventListener("click", () => {
+      loginForm?.classList.remove("d-none");
+      regForm?.classList.add("d-none");
+      loginBtn.className = "btn btn-sm btn-primary rounded-pill px-3";
+      if (regBtn) regBtn.className = "btn btn-sm btn-outline-primary rounded-pill px-3";
+      showCustomerAlert("");
+    });
+
+    regBtn?.addEventListener("click", () => {
+      regForm?.classList.remove("d-none");
+      loginForm?.classList.add("d-none");
+      regBtn.className = "btn btn-sm btn-primary rounded-pill px-3";
+      if (loginBtn) loginBtn.className = "btn btn-sm btn-outline-primary rounded-pill px-3";
+      showCustomerAlert("");
+    });
+
+    loginForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showCustomerAlert("");
+      try {
+        const res = await fetch(`${base}/api/customer/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            identifier: document.getElementById("custLoginId").value.trim(),
+            password: document.getElementById("custLoginPass").value
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showCustomerAlert(data.error || "Sign in failed.", true);
+          return;
+        }
+        currentCustomer = data.customer;
+        document.getElementById("custLoginPass").value = "";
+        showCustomerAlert("Signed in successfully. Your bookings are shown below.", false);
+        renderCustomerPortalState();
+      } catch {
+        showCustomerAlert("Unable to reach server right now.", true);
+      }
+    });
+
+    regForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showCustomerAlert("");
+      try {
+        const res = await fetch(`${base}/api/customer/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            fullName: document.getElementById("custRegName").value.trim(),
+            phone: document.getElementById("custRegPhone").value.trim(),
+            email: document.getElementById("custRegEmail").value.trim(),
+            district: document.getElementById("custRegDistrict").value.trim(),
+            locationTown: document.getElementById("custRegLocation").value.trim(),
+            password: document.getElementById("custRegPass").value
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showCustomerAlert(data.error || "Registration failed.", true);
+          return;
+        }
+        currentCustomer = data.customer;
+        regForm.reset();
+        showCustomerAlert("Account created and signed in!", false);
+        renderCustomerPortalState();
+      } catch {
+        showCustomerAlert("Unable to reach server right now.", true);
+      }
+    });
+
+    document.getElementById("slcCustLogoutBtn")?.addEventListener("click", async () => {
+      await fetch(`${base}/api/customer/logout`, { method: "POST", credentials: "same-origin" }).catch(() => {});
+      currentCustomer = null;
+      showCustomerAlert("Signed out.", false);
+      renderCustomerPortalState();
+    });
+
+    document.getElementById("slcCustRefreshBookingsBtn")?.addEventListener("click", refreshCustomerBookingsIfSignedIn);
+
+    try {
+      const meRes = await fetch(`${base}/api/customer/me`, { credentials: "same-origin" });
+      if (meRes.ok) {
+        const me = await meRes.json();
+        if (me.authenticated) currentCustomer = me.customer;
+      }
+    } catch {
+      // ignore if offline
+    }
+    renderCustomerPortalState();
+  }
+
   function setText(id, value) {
     const el = document.getElementById(id);
     if (el) el.textContent = value;
@@ -961,6 +1211,7 @@
     renderServices();
     renderServiceAreas();
     renderGallery();
+    await setupCustomerPortal();
   }
 
   document.addEventListener("DOMContentLoaded", init);

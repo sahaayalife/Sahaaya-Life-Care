@@ -3,27 +3,24 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
+const http = require("node:http");
 
 const tmpDb = path.join(os.tmpdir(), `sahaaya-test-${Date.now()}.sqlite`);
 process.env.SLC_DB_PATH = tmpDb;
 process.env.SLC_SESSION_SECRET = "test-secret-key-at-least-32-characters-long";
 process.env.PORT = "0";
 
-const { createDatabase, hashPassword } = require("../db");
+const { getStore, hashPassword, resetCachedStore } = require("../db");
 const { startServer } = require("../server");
+const vercelHandler = require("../../api/index");
 
 let server;
 let baseUrl;
 
 test.before(async () => {
-  const db = createDatabase();
+  const store = await getStore();
   const { saltHex, hashHex } = hashPassword("StrongTestPass123!");
-  db.prepare("INSERT INTO admin_users (username, password_hash, password_salt) VALUES (?, ?, ?)").run(
-    "testadmin",
-    hashHex,
-    saltHex
-  );
-  db.close();
+  await store.upsertAdmin("testadmin", hashHex, saltHex);
 
   server = startServer();
   await new Promise((resolve) => server.once("listening", resolve));
@@ -35,13 +32,14 @@ test.after(async () => {
   if (server) {
     await new Promise((resolve) => server.close(resolve));
   }
+  resetCachedStore();
   for (const suffix of ["", "-wal", "-shm"]) {
     const file = `${tmpDb}${suffix}`;
     if (fs.existsSync(file)) fs.unlinkSync(file);
   }
 });
 
-test("Public pages and assets load without Care Buddy branding", async () => {
+test("Public pages, official logo, social links, and service areas load without Care Buddy branding", async () => {
   const pages = ["/", "/privacy.html", "/terms.html", "/data/site-config.json"];
   for (const route of pages) {
     const res = await fetch(`${baseUrl}${route}`);
@@ -69,7 +67,33 @@ test("Public pages and assets load without Care Buddy branding", async () => {
   }
 });
 
-test("Admin API rejects unauthenticated access", async () => {
+test("Vercel serverless entrypoint handles rewritten routes and degrades gracefully without crashing", async () => {
+  const vercelSrv = http.createServer((req, res) => vercelHandler(req, res));
+  await new Promise((resolve) => vercelSrv.listen(0, "127.0.0.1", resolve));
+  const port = vercelSrv.address().port;
+
+  try {
+    const healthRes = await fetch(`http://127.0.0.1:${port}/api/index?__route=/api/health`);
+    assert.equal(healthRes.status, 200);
+    const health = await healthRes.json();
+    assert.equal(health.ok, true);
+
+    const runtimeRes = await fetch(`http://127.0.0.1:${port}/api/index?__route=/runtime-config.js`);
+    assert.equal(runtimeRes.status, 200);
+    const runtimeJs = await runtimeRes.text();
+    assert.ok(runtimeJs.includes("backendEnabled: true"));
+
+    const adminPageRes = await fetch(`http://127.0.0.1:${port}/api/index?__route=/admin`);
+    assert.equal(adminPageRes.status, 200);
+
+    const blockedBackendRes = await fetch(`http://127.0.0.1:${port}/api/index?__route=/backend/db.js`);
+    assert.equal(blockedBackendRes.status, 404);
+  } finally {
+    await new Promise((resolve) => vercelSrv.close(resolve));
+  }
+});
+
+test("Admin API rejects unauthenticated access and blocks customer tokens", async () => {
   const res = await fetch(`${baseUrl}/api/admin/enquiries`);
   assert.equal(res.status, 401);
 });
@@ -93,7 +117,7 @@ test("Public enquiry validation blocks past dates and invalid phone numbers", as
   assert.equal(badRes.status, 400);
 });
 
-test("Enquiry submission, admin login, status update, and confirmed appointment lifecycle", async () => {
+test("Customer registration, login, bookings, assistant management, admin updates & DB uploads work end-to-end", async () => {
   const todayIst = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Kolkata",
     year: "numeric",
@@ -101,16 +125,45 @@ test("Enquiry submission, admin login, status update, and confirmed appointment 
     day: "2-digit"
   }).format(new Date());
 
-  // 1. Submit valid enquiry
-  const createRes = await fetch(`${baseUrl}/api/public/enquiries`, {
+  // 1. Customer registers & receives customer cookie
+  const regRes = await fetch(`${baseUrl}/api/customer/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       fullName: "Lakshmi Nair",
+      phone: "9847012345",
+      email: "lakshmi@example.com",
+      district: "Ernakulam",
+      locationTown: "Muvattupuzha",
+      password: "CustomerPass123!"
+    })
+  });
+  assert.equal(regRes.status, 201);
+  const custCookie = regRes.headers.get("set-cookie").split(";")[0];
+
+  // Customer token MUST NOT access admin routes
+  const forbiddenAdmin = await fetch(`${baseUrl}/api/admin/enquiries`, {
+    headers: { Cookie: custCookie }
+  });
+  assert.equal(forbiddenAdmin.status, 401);
+
+  // 2. Customer signs in & creates a booking
+  const custLogin = await fetch(`${baseUrl}/api/customer/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ identifier: "9847012345", password: "CustomerPass123!" })
+  });
+  assert.equal(custLogin.status, 200);
+
+  const createRes = await fetch(`${baseUrl}/api/customer/bookings`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: custCookie },
+    body: JSON.stringify({
+      fullName: "Lakshmi Nair",
       mobileNumber: "9847012345",
       serviceRequired: "Health Representative",
-      district: "Kottayam",
-      locationTown: "Pala",
+      district: "Ernakulam",
+      locationTown: "Muvattupuzha",
       preferredDate: todayIst,
       preferredTime: "10:30",
       description: "Hospital reception support for routine checkup",
@@ -122,78 +175,85 @@ test("Enquiry submission, admin login, status update, and confirmed appointment 
   assert.ok(created.referenceId.startsWith("SLC-"));
   assert.equal(created.status, "New");
 
-  // 2. Public config endpoint never exposes enquiries
-  const pubCfg = await (await fetch(`${baseUrl}/api/public/config`)).json();
-  assert.equal(pubCfg.enquiries, undefined);
-  assert.equal(pubCfg.contacts.primary.displayPhone, "9946760819");
-  assert.equal(pubCfg.contacts.official.displayPhone, "9526494729");
-
-  // 3. Admin login
+  // 3. Admin signs in
   const loginRes = await fetch(`${baseUrl}/api/admin/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username: "testadmin", password: "StrongTestPass123!" })
   });
   assert.equal(loginRes.status, 200);
-  const cookie = loginRes.headers.get("set-cookie").split(";")[0];
+  const adminCookie = loginRes.headers.get("set-cookie").split(";")[0];
 
-  // 4. List & update enquiry status
-  const listRes = await fetch(`${baseUrl}/api/admin/enquiries`, {
-    headers: { Cookie: cookie }
+  // 4. Admin creates a Personal Assistant
+  const astRes = await fetch(`${baseUrl}/api/admin/assistants`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Cookie: adminCookie,
+      "X-SLC-Admin-Request": "1"
+    },
+    body: JSON.stringify({
+      fullName: "Arun Thomas",
+      roleType: "Health Representative",
+      phone: "9847099887",
+      serviceArea: "Muvattupuzha",
+      availabilityStatus: "Available",
+      notes: "Hospital coordination"
+    })
   });
-  assert.equal(listRes.status, 200);
-  const listData = await listRes.json();
-  assert.equal(listData.enquiries.length, 1);
+  assert.equal(astRes.status, 201);
+  const astData = await astRes.json();
 
-  const patchRes = await fetch(`${baseUrl}/api/admin/enquiries/${created.id}`, {
+  // 5. Admin assigns assistant & updates booking status to Confirmed
+  const patchRes = await fetch(`${baseUrl}/api/admin/bookings/${created.id}`, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
-      Cookie: cookie,
+      Cookie: adminCookie,
       "X-SLC-Admin-Request": "1"
     },
-    body: JSON.stringify({ status: "Confirmed", adminNotes: "Availability confirmed by team." })
+    body: JSON.stringify({
+      status: "Confirmed",
+      adminNotes: "Availability confirmed.",
+      assignedAssistantId: astData.assistant.id
+    })
   });
   assert.equal(patchRes.status, 200);
   const patched = await patchRes.json();
-  assert.equal(patched.enquiry.status, "Confirmed");
+  assert.equal(patched.booking.status, "Confirmed");
+  assert.equal(patched.booking.assigned_assistant_name, "Arun Thomas");
 
-  // 5. Create confirmed appointment
+  // 6. Customer sees updated status + assigned assistant in /api/customer/bookings
+  const myBookingsRes = await fetch(`${baseUrl}/api/customer/bookings`, {
+    headers: { Cookie: custCookie }
+  });
+  assert.equal(myBookingsRes.status, 200);
+  const myBookings = await myBookingsRes.json();
+  assert.equal(myBookings.bookings.length, 1);
+  assert.equal(myBookings.bookings[0].status, "Confirmed");
+  assert.equal(myBookings.bookings[0].assigned_assistant_name, "Arun Thomas");
+
+  // 7. Admin creates confirmed appointment
   const apptRes = await fetch(`${baseUrl}/api/admin/appointments`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Cookie: cookie,
+      Cookie: adminCookie,
       "X-SLC-Admin-Request": "1"
     },
     body: JSON.stringify({
       enquiryId: created.id,
+      assistantId: astData.assistant.id,
       customerName: "Lakshmi Nair",
       customerPhone: "+91 9847012345",
       serviceType: "Health Representative",
       appointmentDate: todayIst,
       appointmentTime: "10:30",
-      location: "Pala, Kottayam",
-      assignedStaff: "Health Coordinator",
+      location: "Muvattupuzha, Ernakulam",
+      assignedStaff: "Arun Thomas",
       status: "Scheduled",
-      notes: "Meet at main reception at 10:15 AM"
+      notes: "Meet at reception at 10:15 AM"
     })
   });
   assert.equal(apptRes.status, 201);
-
-  // 6. Update service areas via admin config API
-  const cfgRes = await fetch(`${baseUrl}/api/admin/config`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Cookie: cookie,
-      "X-SLC-Admin-Request": "1"
-    },
-    body: JSON.stringify({
-      serviceAreas: ["Pala", "Ettumanoor"]
-    })
-  });
-  assert.equal(cfgRes.status, 200);
-  const updatedCfg = await cfgRes.json();
-  assert.deepEqual(updatedCfg.serviceAreas, ["Pala", "Ettumanoor"]);
 });

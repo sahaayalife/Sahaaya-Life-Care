@@ -1,0 +1,39 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{backend/**,data/**}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/assets/js/runtime-config.js",
+      "destination": "/api/index?__route=/runtime-config.js"
+    },
+    {
+      "source": "/runtime-config.js",
+      "destination": "/api/index?__route=/runtime-config.js"
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index?__route=/api/$1"
+    },
+    {
+      "source": "/admin",
+      "destination": "/api/index?__route=/admin"
+    },
+    {
+      "source": "/admin/(.*)",
+      "destination": "/api/index?__route=/admin/$1"
+    },
+    {
+      "source": "/uploads/(.*)",
+      "destination": "/api/index?__route=/uploads/$1"
+    },
+    {
+      "source": "/backend/(.*)",
+      "destination": "/api/index?__route=/backend/$1"
+    }
+  ]
+}

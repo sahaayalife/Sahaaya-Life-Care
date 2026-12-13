@@ -715,6 +715,99 @@
                 </div>
               </div>
             </div>
+
+            <!-- Customer Account & Bookings Portal (Shown when backend is active) -->
+            <div id="slcCustomerPortalCard" class="slc-enquiry-card mt-4 d-none">
+              <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-3">
+                <div>
+                  <span class="slc-pill-label">CUSTOMER PORTAL</span>
+                  <h3 class="h4 fw-bold mt-2 mb-0" style="color: var(--slc-navy);">My Account &amp; Booking Status</h3>
+                </div>
+                <button id="slcCustLogoutBtn" type="button" class="slc-btn-outline py-1 px-3 d-none" style="min-height: 38px; font-size: 0.85rem;">
+                  Sign Out
+                </button>
+              </div>
+
+              <div id="slcCustAuthAlert" class="slc-alert-danger d-none mb-3 small" role="alert"></div>
+              <div id="slcCustInfoAlert" class="slc-alert-blue d-none mb-3 small" role="status"></div>
+
+              <!-- Unauthenticated View: Sign In / Register Tabs -->
+              <div id="slcCustGuestPanel">
+                <p class="small text-secondary mb-3">
+                  Optional: Register or sign in to prefill your booking details and track live booking status updates from Sahaaya Life Care.
+                </p>
+
+                <ul class="nav nav-pills gap-2 mb-3" role="tablist">
+                  <li class="nav-item">
+                    <button id="slcShowCustLoginBtn" type="button" class="btn btn-sm btn-primary rounded-pill px-3">Sign In</button>
+                  </li>
+                  <li class="nav-item">
+                    <button id="slcShowCustRegisterBtn" type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3">Register</button>
+                  </li>
+                </ul>
+
+                <!-- Customer Sign In Form -->
+                <form id="slcCustLoginForm" class="row g-3">
+                  <div class="col-12 col-md-5">
+                    <label for="custLoginId" class="form-label slc-form-label">Mobile Number or Email *</label>
+                    <input id="custLoginId" type="text" class="form-control slc-form-control" placeholder="e.g., 9876543210" autocomplete="username" required />
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <label for="custLoginPass" class="form-label slc-form-label">Password *</label>
+                    <input id="custLoginPass" type="password" class="form-control slc-form-control" autocomplete="current-password" required />
+                  </div>
+                  <div class="col-12 col-md-3 d-flex align-items-end">
+                    <button type="submit" class="slc-btn-primary w-100">Sign In</button>
+                  </div>
+                </form>
+
+                <!-- Customer Registration Form -->
+                <form id="slcCustRegisterForm" class="row g-3 d-none">
+                  <div class="col-12 col-md-6">
+                    <label for="custRegName" class="form-label slc-form-label">Full Name *</label>
+                    <input id="custRegName" type="text" class="form-control slc-form-control" placeholder="Enter your full name" required />
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="custRegPhone" class="form-label slc-form-label">Mobile Number *</label>
+                    <input id="custRegPhone" type="tel" class="form-control slc-form-control" placeholder="10-digit mobile number" required />
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <label for="custRegEmail" class="form-label slc-form-label">Email (optional)</label>
+                    <input id="custRegEmail" type="email" class="form-control slc-form-control" placeholder="name@example.com" />
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <label for="custRegDistrict" class="form-label slc-form-label">District</label>
+                    <input id="custRegDistrict" type="text" class="form-control slc-form-control" placeholder="e.g., Ernakulam" />
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <label for="custRegLocation" class="form-label slc-form-label">Town / Location</label>
+                    <input id="custRegLocation" type="text" class="form-control slc-form-control" placeholder="e.g., Muvattupuzha" />
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="custRegPass" class="form-label slc-form-label">Password (min 8 chars) *</label>
+                    <input id="custRegPass" type="password" class="form-control slc-form-control" minlength="8" autocomplete="new-password" required />
+                  </div>
+                  <div class="col-12 col-md-6 d-flex align-items-end">
+                    <button type="submit" class="slc-btn-primary w-100">Create Customer Account</button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Authenticated View: Profile Summary + My Bookings -->
+              <div id="slcCustSignedInPanel" class="d-none">
+                <div class="p-3 rounded-4 mb-3" style="background-color: var(--slc-light-bg); border: 1px solid var(--slc-border);">
+                  <div class="fw-bold" style="color: var(--slc-navy);">
+                    Welcome, <span id="slcCustGreetingName"></span>
+                  </div>
+                  <div class="small text-secondary" id="slcCustGreetingMeta"></div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h4 class="h6 fw-bold mb-0" style="color: var(--slc-navy);">Your Recent Bookings &amp; Enquiries</h4>
+                  <button id="slcCustRefreshBookingsBtn" type="button" class="btn btn-sm btn-outline-primary">Refresh</button>
+                </div>
+                <div id="slcCustBookingsList" class="vstack gap-2"></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

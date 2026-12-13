@@ -8,6 +8,16 @@ const ALLOWED_SERVICES = new Set([
   "Other"
 ]);
 
+const ALLOWED_ASSISTANT_ROLES = new Set([
+  "Personal Assistance",
+  "Health Representative",
+  "Personal Driver",
+  "Daily Life Assistance",
+  "Appointment Support"
+]);
+
+const ALLOWED_ASSISTANT_STATUSES = new Set(["Available", "Busy", "Inactive"]);
+
 const ALLOWED_CONTACT_METHODS = new Set(["WhatsApp", "Phone Call", "Call or WhatsApp"]);
 
 const ALLOWED_ENQUIRY_STATUSES = new Set([
@@ -39,7 +49,7 @@ function cleanText(val, maxLen = 500) {
 }
 
 function isValidHttpUrl(val) {
-  if (!val) return true; // optional empty
+  if (!val) return true;
   if (typeof val !== "string") return false;
   try {
     const u = new URL(val.trim());
@@ -108,6 +118,64 @@ function validateEnquiryPayload(body) {
   };
 }
 
+function validateCustomerRegisterPayload(body) {
+  if (!body || typeof body !== "object") return { error: "Invalid request payload." };
+  const fullName = cleanText(body.fullName, 120);
+  const mobile = validateMobile(body.phone);
+  const email = cleanText(body.email || "", 160).toLowerCase();
+  const district = cleanText(body.district || "", 80);
+  const locationTown = cleanText(body.locationTown || "", 120);
+  const password = typeof body.password === "string" ? body.password : "";
+
+  if (fullName.length < 2) return { error: "Full name must be at least 2 characters." };
+  if (!mobile.valid) return { error: "Please provide a valid 10-digit mobile number." };
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { error: "Please provide a valid email address or leave email blank." };
+  }
+  if (password.length < 8) {
+    return { error: "Password must be at least 8 characters." };
+  }
+
+  return {
+    data: {
+      fullName,
+      phone: mobile.normalized,
+      email,
+      district,
+      locationTown,
+      password
+    }
+  };
+}
+
+function validateAssistantPayload(body) {
+  if (!body || typeof body !== "object") return { error: "Invalid request payload." };
+  const fullName = cleanText(body.fullName, 120);
+  const roleType = cleanText(body.roleType, 80);
+  const mobile = validateMobile(body.phone);
+  const serviceArea = cleanText(body.serviceArea || "", 120);
+  const availabilityStatus = cleanText(body.availabilityStatus || "Available", 40);
+  const notes = cleanText(body.notes || "", 500);
+
+  if (fullName.length < 2) return { error: "Assistant name must be at least 2 characters." };
+  if (!ALLOWED_ASSISTANT_ROLES.has(roleType)) return { error: "Please choose a valid assistant role." };
+  if (!mobile.valid) return { error: "Please provide a valid assistant mobile number." };
+  if (!ALLOWED_ASSISTANT_STATUSES.has(availabilityStatus)) {
+    return { error: "Invalid availability status." };
+  }
+
+  return {
+    data: {
+      fullName,
+      roleType,
+      phone: mobile.normalized,
+      serviceArea,
+      availabilityStatus,
+      notes
+    }
+  };
+}
+
 function validateAppointmentPayload(body) {
   if (!body || typeof body !== "object") return { error: "Invalid payload." };
   const customerName = cleanText(body.customerName, 120);
@@ -120,6 +188,7 @@ function validateAppointmentPayload(body) {
   const status = cleanText(body.status || "Scheduled", 30);
   const notes = cleanText(body.notes || "", 1500);
   const enquiryId = body.enquiryId ? Number(body.enquiryId) : null;
+  const assistantId = body.assistantId ? Number(body.assistantId) : null;
 
   if (customerName.length < 2) return { error: "Customer name is required." };
   if (customerPhone.length < 7) return { error: "Customer phone is required." };
@@ -131,10 +200,14 @@ function validateAppointmentPayload(body) {
   if (enquiryId !== null && (!Number.isInteger(enquiryId) || enquiryId <= 0)) {
     return { error: "Invalid linked enquiry ID." };
   }
+  if (assistantId !== null && (!Number.isInteger(assistantId) || assistantId <= 0)) {
+    return { error: "Invalid assistant ID." };
+  }
 
   return {
     data: {
       enquiryId,
+      assistantId,
       customerName,
       customerPhone,
       serviceType,
@@ -179,7 +252,11 @@ function validateSiteConfigUpdate(existingConfig, payload) {
     const yt = cleanText(payload.social.youtubeUrl || "", 300);
     if (!isValidHttpUrl(ig)) return { error: "Instagram URL must start with http:// or https://." };
     if (!isValidHttpUrl(yt)) return { error: "YouTube URL must start with http:// or https://." };
-    next.social = { instagramUrl: ig, youtubeUrl: yt };
+    next.social = {
+      ...(next.social || {}),
+      instagramUrl: ig,
+      youtubeUrl: yt
+    };
   }
 
   if (payload.contacts && typeof payload.contacts === "object") {
@@ -268,8 +345,13 @@ function validateSiteConfigUpdate(existingConfig, payload) {
 module.exports = {
   ALLOWED_ENQUIRY_STATUSES,
   ALLOWED_APPOINTMENT_STATUSES,
+  ALLOWED_ASSISTANT_ROLES,
+  ALLOWED_ASSISTANT_STATUSES,
   validateEnquiryPayload,
+  validateCustomerRegisterPayload,
+  validateAssistantPayload,
   validateAppointmentPayload,
   validateSiteConfigUpdate,
+  validateMobile,
   cleanText
 };
