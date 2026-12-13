@@ -880,7 +880,7 @@
         "Prepared for WhatsApp / Phone Enquiry. Please note that opening WhatsApp does not automatically send the message — review the details and tap Send inside WhatsApp.";
       const runtime = window.SAHAAYA_RUNTIME || { backendEnabled: false, apiBaseUrl: "" };
       const submitBtn = document.getElementById("slcEnquirySubmitBtn");
-      if (runtime.backendEnabled && submitBtn) {
+      if (runtime.backendEnabled && runtime.dbConfigured !== false && submitBtn) {
         const origLabel = submitBtn.textContent;
         submitBtn.disabled = true;
         submitBtn.textContent = "Preparing Enquiry...";
@@ -1078,7 +1078,7 @@
     if (!portal) return;
 
     const runtime = window.SAHAAYA_RUNTIME || { backendEnabled: false, apiBaseUrl: "" };
-    if (!runtime.backendEnabled) {
+    if (!runtime.backendEnabled || runtime.dbConfigured === false) {
       portal.classList.add("d-none");
       return;
     }
@@ -1197,6 +1197,28 @@
     if (text) el.textContent = text;
   }
 
+  async function detectApiRuntime() {
+    const existing = window.SAHAAYA_RUNTIME || { backendEnabled: false, apiBaseUrl: "" };
+    if (existing.backendEnabled) return;
+    if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
+    if (window.location.hostname.endsWith(".github.io")) return;
+
+    try {
+      const res = await fetch("./api/health", { cache: "no-store" });
+      if (!res.ok) return;
+      const health = await res.json();
+      if (health && health.ok) {
+        window.SAHAAYA_RUNTIME = {
+          backendEnabled: true,
+          apiBaseUrl: "",
+          dbConfigured: Boolean(health.dbConfigured)
+        };
+      }
+    } catch {
+      // Static-only hosting fallback
+    }
+  }
+
   async function init() {
     startLiveIstClock();
     hydrateBrandingAndContacts();
@@ -1206,6 +1228,7 @@
     setupMobileNavbarAutoClose();
     setupEnquiryForm();
 
+    await detectApiRuntime();
     await loadConfig();
     hydrateBrandingAndContacts();
     renderServices();
