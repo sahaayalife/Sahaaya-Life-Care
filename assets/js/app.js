@@ -353,7 +353,7 @@
     // Contact Card 1: Jomins George (Primary Contact - 9946760819)
     setText("slcPrimaryLabel", primary.label);
     setText("slcPrimaryName", primary.name);
-    setText("slcPrimaryPhone", primary.displayPhone);
+    setAnchor("slcPrimaryPhone", buildTelUrl(primary.e164Phone), primary.displayPhone);
     setAnchor("slcPrimaryCallBtn", buildTelUrl(primary.e164Phone), `☎ ${primary.callButtonText}`);
     setAnchor(
       "slcPrimaryWaBtn",
@@ -364,7 +364,7 @@
     // Contact Card 2: Sahaaya Life Care (Official Enquiry - 9526494729)
     setText("slcOfficialLabel", official.label);
     setText("slcOfficialName", official.name);
-    setText("slcOfficialPhone", official.displayPhone);
+    setAnchor("slcOfficialPhone", buildTelUrl(official.e164Phone), official.displayPhone);
     setAnchor("slcOfficialCallBtn", buildTelUrl(official.e164Phone), `☎ ${official.callButtonText}`);
     setAnchor(
       "slcOfficialWaBtn",
