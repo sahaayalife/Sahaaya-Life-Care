@@ -10,7 +10,7 @@
 - **Tagline:** A Helping Hand for Every Need.
 - **Primary Contact:** **Jomins George** — `9946760819` (`tel:+919946760819` · `https://wa.me/919946760819`)
 - **Official Enquiry:** **Sahaaya Life Care** — `9526494729` (`tel:+919526494729` · `https://wa.me/919526494729`)
-- **Service Areas:** Koothattukulam, Thodupuzha, Muvattupuzha, Kothamangalam, Paingottoor
+- **Service Areas:** Koothattukulam, Thodupuzha, Muvattupuzha, Kothamangalam, Kolenchery, Piravom
 - **Instagram:** [@sahaaya_life_care](https://www.instagram.com/sahaaya_life_care?evlk=MWh3bnBlYjlvd292eQ==)
 - **YouTube:** [@sahaayalife](https://youtube.com/@sahaayalife?si=kPjU2pcFi7B7cxBR)
 

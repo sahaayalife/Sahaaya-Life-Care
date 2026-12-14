@@ -80,7 +80,8 @@ const EMBEDDED_DEFAULT_SITE_CONFIG = {
     "Thodupuzha",
     "Muvattupuzha",
     "Kothamangalam",
-    "Paingottoor"
+    "Kolenchery",
+    "Piravom"
   ],
   services: [
     {
@@ -235,6 +236,48 @@ function getDefaultSiteConfigJson() {
     return JSON.stringify(require("../data/site-config.json"), null, 2);
   } catch {
     return JSON.stringify(EMBEDDED_DEFAULT_SITE_CONFIG, null, 2);
+  }
+}
+
+/**
+ * Migrate legacy site_config records that still reference Paingottoor,
+ * replacing it with Kolenchery and adding Piravom while keeping custom edits.
+ */
+function migrateLegacyServiceAreas(rawJson) {
+  if (!rawJson || typeof rawJson !== "string") {
+    return { changed: false, jsonStr: rawJson };
+  }
+  try {
+    const parsed = JSON.parse(rawJson);
+    if (!parsed || !Array.isArray(parsed.serviceAreas)) {
+      return { changed: false, jsonStr: rawJson };
+    }
+    const hasLegacy = parsed.serviceAreas.some(
+      (area) => typeof area === "string" && area.trim().toLowerCase() === "paingottoor"
+    );
+    if (!hasLegacy) {
+      return { changed: false, jsonStr: rawJson };
+    }
+    const nextAreas = [];
+    const seen = new Set();
+    for (const area of parsed.serviceAreas) {
+      if (typeof area !== "string") continue;
+      const trimmed = area.trim();
+      if (!trimmed) continue;
+      const normalized = trimmed.toLowerCase() === "paingottoor" ? "Kolenchery" : trimmed;
+      const key = normalized.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        nextAreas.push(normalized);
+      }
+    }
+    if (!seen.has("piravom")) {
+      nextAreas.push("Piravom");
+    }
+    parsed.serviceAreas = nextAreas;
+    return { changed: true, jsonStr: JSON.stringify(parsed, null, 2) };
+  } catch {
+    return { changed: false, jsonStr: rawJson };
   }
 }
 
@@ -414,11 +457,16 @@ async function createPostgresStore(connStr) {
         ALTER TABLE confirmed_appointments ADD COLUMN IF NOT EXISTS assistant_id INTEGER REFERENCES assistants(id) ON DELETE SET NULL;
       `);
 
-      const cfgCheck = await pool.query("SELECT id FROM site_config WHERE id = 1");
+      const cfgCheck = await pool.query("SELECT id, config_json FROM site_config WHERE id = 1");
       if (cfgCheck.rowCount === 0) {
         const raw = getDefaultSiteConfigJson();
         JSON.parse(raw);
         await pool.query("INSERT INTO site_config (id, config_json) VALUES (1, $1)", [raw]);
+      } else {
+        const migrated = migrateLegacyServiceAreas(cfgCheck.rows[0].config_json);
+        if (migrated.changed) {
+          await pool.query("UPDATE site_config SET config_json = $1, updated_at = NOW() WHERE id = 1", [migrated.jsonStr]);
+        }
       }
 
       await seedEnvAdminIfNeeded(store);
@@ -846,11 +894,18 @@ async function createSqliteStore(dbPath) {
     db.exec("ALTER TABLE confirmed_appointments ADD COLUMN assistant_id INTEGER REFERENCES assistants(id) ON DELETE SET NULL");
   }
 
-  const existingConfig = db.prepare("SELECT id FROM site_config WHERE id = 1").get();
+  const existingConfig = db.prepare("SELECT id, config_json FROM site_config WHERE id = 1").get();
   if (!existingConfig) {
     const rawConfig = getDefaultSiteConfigJson();
     JSON.parse(rawConfig);
     db.prepare("INSERT INTO site_config (id, config_json) VALUES (1, ?)").run(rawConfig);
+  } else {
+    const migrated = migrateLegacyServiceAreas(existingConfig.config_json);
+    if (migrated.changed) {
+      db.prepare("UPDATE site_config SET config_json = ?, updated_at = datetime('now') WHERE id = 1").run(
+        migrated.jsonStr
+      );
+    }
   }
 
   const store = {
@@ -1189,6 +1244,7 @@ module.exports = {
   getStore,
   getPostgresUrl,
   getDefaultSiteConfigJson,
+  migrateLegacyServiceAreas,
   hashPassword,
   verifyPassword,
   resetCachedStore,

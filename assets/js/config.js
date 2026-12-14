@@ -53,7 +53,8 @@ window.SAHAAYA_DEFAULT_CONFIG = {
     "Thodupuzha",
     "Muvattupuzha",
     "Kothamangalam",
-    "Paingottoor"
+    "Kolenchery",
+    "Piravom"
   ],
   services: [
     {

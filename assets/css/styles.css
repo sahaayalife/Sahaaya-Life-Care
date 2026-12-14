@@ -594,28 +594,6 @@ textarea:focus-visible {
   line-height: 1.72;
 }
 
-.slc-highlights-section {
-  background-color: var(--slc-light-blue);
-  padding: 2.85rem 0;
-  border-bottom: 1px solid var(--slc-border);
-}
-
-.slc-highlight-card {
-  background: var(--slc-white);
-  border: 1.5px solid var(--slc-border);
-  border-radius: var(--slc-radius-card);
-  padding: 1.5rem;
-  height: 100%;
-  box-shadow: var(--slc-shadow-sm);
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.slc-highlight-card:hover {
-  box-shadow: var(--slc-shadow-md);
-  border-color: var(--slc-blue);
-}
-
-.slc-highlight-card p,
 .slc-step-card p {
   font-size: 0.98rem !important;
   line-height: 1.65;
@@ -1172,27 +1150,13 @@ textarea.slc-form-control {
 }
 
 /* --------------------------------------------------------------------------
-   Pre-footer Strip + Navy Footer
+   Navy Footer
    -------------------------------------------------------------------------- */
-.slc-enquiry-strip {
-  background: var(--slc-light-blue);
-  color: var(--slc-navy);
-  padding: 1.1rem 1rem;
-  font-weight: 700;
-  font-size: 1.02rem;
-  text-align: center;
-  border-top: 1.5px solid var(--slc-border);
-}
-
-.slc-enquiry-strip a {
-  color: var(--slc-blue);
-  font-weight: 800;
-}
-
 .slc-footer {
   background-color: var(--slc-dark-navy);
   color: rgba(255, 255, 255, 0.94);
   padding: 3rem 0 2.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .slc-footer .small {
@@ -1260,9 +1224,9 @@ textarea.slc-form-control {
   gap: 0.45rem;
   border-radius: var(--slc-radius-pill);
   font-weight: 800;
-  font-size: 1rem;
+  font-size: clamp(0.84rem, 3.6vw, 0.98rem);
   min-height: 52px;
-  padding: 0.6rem 0.85rem;
+  padding: 0.6rem 0.65rem;
   text-decoration: none;
   text-align: center;
   white-space: nowrap;

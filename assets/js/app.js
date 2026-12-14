@@ -380,10 +380,7 @@
       official.shortWhatsAppLabel || "WhatsApp Sahaaya"
     );
 
-    // Strip & Footer contacts
-    setText("slcStripPhoneText", official.displayPhone);
-    setAnchor("slcStripPhoneLink", buildTelUrl(official.e164Phone), official.displayPhone);
-    setAnchor("slcStripWaLink", buildWhatsAppUrl(official.waDigits, official.defaultWhatsAppMessage), "WhatsApp Enquiry");
+    // Footer contacts
     setText("slcFooterPrimary", `${primary.name}: ${primary.displayPhone}`);
     setAnchor("slcFooterPrimaryLink", buildTelUrl(primary.e164Phone), primary.displayPhone);
     setText("slcFooterOfficial", `${official.name}: ${official.displayPhone}`);
@@ -392,16 +389,6 @@
     // Direct call fallback buttons inside Enquiry Form
     setAnchor("slcFormDirectCallOfficial", buildTelUrl(official.e164Phone), `☎ Call Sahaaya (${official.displayPhone})`);
     setAnchor("slcFormDirectCallPrimary", buildTelUrl(primary.e164Phone), `☎ Call Jomins (${primary.displayPhone})`);
-
-    // Location availability button
-    setAnchor(
-      "slcLocationAskBtn",
-      buildWhatsAppUrl(
-        official.waDigits,
-        "Hello Sahaaya Life Care, I would like to check service availability in my area."
-      ),
-      "Check Service Availability ↗"
-    );
 
     renderSocialLinks();
   }
@@ -568,13 +555,36 @@
   function renderServiceAreas() {
     const noteEl = document.getElementById("slcServiceAreasNote");
     const badgesEl = document.getElementById("slcServiceAreasBadges");
+    const contactAreasEl = document.getElementById("slcContactServiceAreas");
+    const footerAreasEl = document.getElementById("slcFooterServiceAreas");
+
     if (noteEl) {
       noteEl.textContent = activeConfig.serviceAreasNote;
     }
+
+    const areas = Array.isArray(activeConfig.serviceAreas) ? activeConfig.serviceAreas : [];
+    const official = activeConfig.contacts.official;
+
+    if (contactAreasEl) {
+      contactAreasEl.textContent = areas.length > 0 ? `Service Areas: ${areas.join(" · ")}` : "";
+    }
+    if (footerAreasEl) {
+      footerAreasEl.textContent = areas.length > 0 ? `Service Areas: ${areas.join(", ")}` : "";
+    }
+
+    const areaListText = areas.length > 0 ? ` (${areas.join(", ")})` : "";
+    setAnchor(
+      "slcLocationAskBtn",
+      buildWhatsAppUrl(
+        official.waDigits,
+        `Hello Sahaaya Life Care, I would like to check service availability in my area${areaListText}.`
+      ),
+      "Check Service Availability ↗"
+    );
+
     if (!badgesEl) return;
 
     badgesEl.textContent = "";
-    const areas = Array.isArray(activeConfig.serviceAreas) ? activeConfig.serviceAreas : [];
 
     if (areas.length === 0) {
       const placeholder = document.createElement("div");

@@ -10,7 +10,7 @@ process.env.SLC_DB_PATH = tmpDb;
 process.env.SLC_SESSION_SECRET = "test-secret-key-at-least-32-characters-long";
 process.env.PORT = "0";
 
-const { getStore, hashPassword, resetCachedStore } = require("../db");
+const { getStore, hashPassword, migrateLegacyServiceAreas, resetCachedStore } = require("../db");
 const { startServer } = require("../server");
 const vercelHandler = require("../../api/index");
 
@@ -48,6 +48,7 @@ test("Public pages, official logo, social links, and service areas load without 
     assert.equal(res.status, 200, `Expected 200 for ${route}`);
     const text = await res.text();
     assert.equal(/care\s*buddy/i.test(text), false, `Found prohibited Care Buddy text in ${route}`);
+    assert.equal(/paingottoor/i.test(text), false, `Found removed Paingottoor text in ${route}`);
   }
 
   const indexHtml = await (await fetch(`${baseUrl}/`)).text();
@@ -64,9 +65,41 @@ test("Public pages, official logo, social links, and service areas load without 
   assert.ok(indexHtml.includes("Subscribe on YouTube"));
   assert.ok(indexHtml.includes("Daily Life Assistance"));
   assert.ok(indexHtml.includes("Appointment Support"));
-  for (const town of ["Koothattukulam", "Thodupuzha", "Muvattupuzha", "Kothamangalam", "Paingottoor"]) {
+  assert.equal(indexHtml.includes("slc-highlights-section"), false, "Duplicate service highlights section should be removed");
+  assert.equal(indexHtml.includes("slc-enquiry-strip"), false, "Duplicate pre-footer strip should be removed");
+  assert.equal(indexHtml.includes("OFFICIAL ENQUIRY NUMBER:"), false, "Duplicate strip text should be removed");
+
+  const expectedAreas = ["Koothattukulam", "Thodupuzha", "Muvattupuzha", "Kothamangalam", "Kolenchery", "Piravom"];
+  for (const town of expectedAreas) {
     assert.ok(indexHtml.includes(town), `Expected service area ${town} in index.html`);
   }
+
+  const publicConfig = await (await fetch(`${baseUrl}/api/public/config`)).json();
+  assert.deepEqual(publicConfig.serviceAreas, expectedAreas);
+});
+
+test("Legacy site_config migration replaces Paingottoor with Kolenchery and adds Piravom without touching custom lists", () => {
+  const legacyRaw = JSON.stringify({
+    businessName: "SAHAAYA LIFE CARE",
+    serviceAreas: ["Koothattukulam", "Thodupuzha", "Muvattupuzha", "Kothamangalam", "Paingottoor"]
+  });
+  const migrated = migrateLegacyServiceAreas(legacyRaw);
+  assert.equal(migrated.changed, true);
+  assert.deepEqual(JSON.parse(migrated.jsonStr).serviceAreas, [
+    "Koothattukulam",
+    "Thodupuzha",
+    "Muvattupuzha",
+    "Kothamangalam",
+    "Kolenchery",
+    "Piravom"
+  ]);
+
+  const customRaw = JSON.stringify({
+    serviceAreas: ["Kochi", "Aluva"]
+  });
+  const untouched = migrateLegacyServiceAreas(customRaw);
+  assert.equal(untouched.changed, false);
+  assert.equal(untouched.jsonStr, customRaw);
 });
 
 test("Vercel serverless entrypoint handles rewritten routes and degrades gracefully without crashing", async () => {
