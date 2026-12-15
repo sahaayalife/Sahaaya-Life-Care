@@ -6,6 +6,7 @@
   "scripts": {
     "start:local": "node backend/server.js",
     "test": "node --test backend/test/smoke.test.js",
+    "generate:sitemap": "node scripts/generate-sitemap.js",
     "setup-admin": "node backend/setup-admin.js",
     "migrate:pg": "node backend/migrate-sqlite-to-postgres.js"
   },

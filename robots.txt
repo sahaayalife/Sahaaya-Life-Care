@@ -1,6 +1,9 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /admin/
 Disallow: /api/
+Disallow: /backend/
+Disallow: /runtime-config.js
 
 Sitemap: https://sahaaya-mu.vercel.app/sitemap.xml

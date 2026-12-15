@@ -52,8 +52,47 @@ test("Public pages, official logo, social links, and service areas load without 
   }
 
   const indexHtml = await (await fetch(`${baseUrl}/`)).text();
-  assert.ok(indexHtml.includes("Sahaaya Life Care | Personal Assistance &amp; Health Support"));
+  assert.ok(indexHtml.includes("SAHAAYA Life Care | SAHAAYA Personal Assistance, Hospital Assistance &amp; Elderly Care"));
+  assert.ok(indexHtml.includes('<meta name="google-site-verification" content="pNSF1ipHbkCSr2g1pfCT9NW1UTaM33pwORlATrmKIkc" />'));
   assert.ok(indexHtml.includes('<meta name="google-site-verification" content="9iFOgFT_XiiTFxKyq5AiLUrgtiRqLfG8DBGaTh-qGlU" />'));
+  assert.ok(indexHtml.includes('<link rel="canonical" href="https://sahaaya-mu.vercel.app/" />'));
+  assert.ok(indexHtml.includes('property="og:url" content="https://sahaaya-mu.vercel.app/"'));
+  assert.ok(indexHtml.includes('property="og:image" content="https://sahaaya-mu.vercel.app/assets/images/sahaaya-logo.jpg"'));
+  assert.ok(indexHtml.includes("SAHAAYA Personal Assistance Service"));
+  assert.ok(indexHtml.includes("Personal Assistance Services"));
+  assert.ok(indexHtml.includes("Hospital Assistance"));
+  assert.ok(indexHtml.includes("Elderly Care"));
+
+  const ldMatch = indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(ldMatch, "Expected JSON-LD structured data block in index.html");
+  const ldJson = JSON.parse(ldMatch[1]);
+  const localBiz = ldJson["@graph"]?.find((item) => item["@type"] === "LocalBusiness");
+  assert.ok(localBiz, "Expected LocalBusiness schema in index.html JSON-LD");
+  assert.equal(localBiz.name, "SAHAAYA Life Care");
+  assert.equal(localBiz.telephone, "+91-9526494729");
+  assert.equal(localBiz.areaServed.length, 6);
+
+  const privacyHtml = await (await fetch(`${baseUrl}/privacy.html`)).text();
+  assert.ok(privacyHtml.includes('<link rel="canonical" href="https://sahaaya-mu.vercel.app/privacy.html" />'));
+  assert.ok(privacyHtml.includes('property="og:title"'));
+
+  const termsHtml = await (await fetch(`${baseUrl}/terms.html`)).text();
+  assert.ok(termsHtml.includes('<link rel="canonical" href="https://sahaaya-mu.vercel.app/terms.html" />'));
+  assert.ok(termsHtml.includes('property="og:title"'));
+
+  const sitemapRes = await fetch(`${baseUrl}/sitemap.xml`);
+  assert.match(sitemapRes.headers.get("content-type") || "", /xml/i);
+  const sitemapXml = await sitemapRes.text();
+  assert.ok(sitemapXml.includes("<loc>https://sahaaya-mu.vercel.app/</loc>"));
+  assert.ok(sitemapXml.includes("<loc>https://sahaaya-mu.vercel.app/privacy.html</loc>"));
+  assert.ok(sitemapXml.includes("<loc>https://sahaaya-mu.vercel.app/terms.html</loc>"));
+
+  const robotsRes = await fetch(`${baseUrl}/robots.txt`);
+  const robotsTxt = await robotsRes.text();
+  assert.ok(robotsTxt.includes("Disallow: /admin"));
+  assert.ok(robotsTxt.includes("Disallow: /api/"));
+  assert.ok(robotsTxt.includes("Sitemap: https://sahaaya-mu.vercel.app/sitemap.xml"));
+
   assert.ok(indexHtml.includes("assets/images/sahaaya-logo.jpg"));
   assert.ok(indexHtml.includes("A Helping Hand for Every Need."));
   assert.ok(indexHtml.includes("tel:+919946760819"));
@@ -127,6 +166,19 @@ test("Vercel serverless entrypoint handles rewritten routes and degrades gracefu
 
     const blockedBackendRes = await fetch(`http://127.0.0.1:${port}/api/index?__route=/backend/db.js`);
     assert.equal(blockedBackendRes.status, 404);
+
+    const dynamicSitemapRes = await fetch(`http://127.0.0.1:${port}/api/index?__route=/sitemap.xml`, {
+      headers: { "x-forwarded-host": "sahaaya-mu.vercel.app", "x-forwarded-proto": "https" }
+    });
+    assert.equal(dynamicSitemapRes.status, 200);
+    const dynamicSitemapXml = await dynamicSitemapRes.text();
+    assert.ok(dynamicSitemapXml.includes("<loc>https://sahaaya-mu.vercel.app/</loc>"));
+
+    const dynamicRobotsRes = await fetch(`http://127.0.0.1:${port}/api/index?__route=/robots.txt`, {
+      headers: { "x-forwarded-host": "sahaaya-mu.vercel.app", "x-forwarded-proto": "https" }
+    });
+    assert.equal(dynamicRobotsRes.status, 200);
+    assert.ok((await dynamicRobotsRes.text()).includes("Sitemap: https://sahaaya-mu.vercel.app/sitemap.xml"));
   } finally {
     await new Promise((resolve) => vercelSrv.close(resolve));
   }

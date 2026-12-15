@@ -190,7 +190,7 @@ const EMBEDDED_DEFAULT_SITE_CONFIG = {
       caption:
         "Illustrative scene: Practical support with groceries, pharmacy pickups, and everyday errands.",
       image: "assets/images/service-personal-assistance.jpg",
-      alt: "Illustrative artwork of a Sahaaya Life Care assistant helping a senior citizen with grocery and pharmacy errands at home"
+      alt: "SAHAAYA Life Care Personal Assistance Service helper supporting a senior citizen with daily assistance, shopping, and elderly care in Kerala"
     },
     {
       id: "gallery-health-rep",
@@ -198,7 +198,7 @@ const EMBEDDED_DEFAULT_SITE_CONFIG = {
       caption:
         "Illustrative scene: Help with hospital registration, appointment coordination, and family updates.",
       image: "assets/images/service-health-representative.jpg",
-      alt: "Illustrative artwork of a health representative guiding a senior patient near a hospital reception desk"
+      alt: "SAHAAYA Life Care Health Representative providing hospital assistance, appointment coordination, and patient support"
     },
     {
       id: "gallery-senior-care",
@@ -206,7 +206,7 @@ const EMBEDDED_DEFAULT_SITE_CONFIG = {
       caption:
         "Illustrative scene: Friendly assistance for older adults managing daily schedules, technology, and appointments.",
       image: "assets/images/service-senior-support.jpg",
-      alt: "Illustrative artwork of a companion assisting an older adult with a tablet and appointment schedule in a bright home"
+      alt: "SAHAAYA Life Care elderly care companion assisting a senior citizen with doctor appointments and medicine reminders"
     },
     {
       id: "gallery-hospital-accompaniment",
@@ -214,7 +214,7 @@ const EMBEDDED_DEFAULT_SITE_CONFIG = {
       caption:
         "Illustrative scene: Calm coordination and accompaniment support for planned clinic visits and follow-ups.",
       image: "assets/images/hero-banner.jpg",
-      alt: "Illustrative artwork of a care coordinator reviewing daily appointment schedules with senior family members on a home veranda"
+      alt: "SAHAAYA Life Care hospital assistance representative accompanying an elderly patient for hospital visit and care coordination"
     },
     {
       id: "gallery-personal-driver",
@@ -222,7 +222,7 @@ const EMBEDDED_DEFAULT_SITE_CONFIG = {
       caption:
         "Illustrative scene: Courteous driving assistance for planned hospital visits, family trips, and local errands.",
       image: "assets/images/service-personal-driver.jpg",
-      alt: "Illustrative artwork of a courteous personal driver opening a car door for a senior passenger"
+      alt: "SAHAAYA Life Care personal driver assisting a senior citizen safely for hospital visits and planned everyday travel in Kerala"
     }
   ]
 };

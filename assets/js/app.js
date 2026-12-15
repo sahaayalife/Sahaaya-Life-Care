@@ -632,7 +632,10 @@
 
       const img = document.createElement("img");
       img.src = safeSrc;
-      img.alt = slide.alt || slide.title || "Sahaaya Life Care illustrative service overview";
+      img.alt = slide.alt || slide.title || "SAHAAYA Life Care personal assistance and elderly care service showcase";
+      img.width = 1024;
+      img.height = 682;
+      img.decoding = "async";
       img.loading = idx === 0 ? "eager" : "lazy";
       imgWrap.appendChild(img);
       item.appendChild(imgWrap);

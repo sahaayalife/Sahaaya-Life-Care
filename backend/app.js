@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { getStore, hashPassword, verifyPassword } = require("./db");
+const { resolveSiteOrigin, buildSitemapXml, buildRobotsTxt } = require("./seo");
 const {
   isSessionSecretConfigured,
   createAdminSessionCookie,
@@ -159,6 +160,13 @@ async function serveFileSafe(res, rootDir, relPath, noStore = false) {
     const ext = path.extname(fullPath).toLowerCase();
     const mime = MIME_TYPES[ext] || "application/octet-stream";
     setSecurityHeaders(res, noStore);
+    if (!noStore) {
+      const normalizedRel = normalized.replace(/\\/g, "/");
+      const cacheHeader = normalizedRel.startsWith("assets/")
+        ? "public, max-age=604800, stale-while-revalidate=86400"
+        : "public, max-age=3600";
+      res.setHeader("Cache-Control", cacheHeader);
+    }
     res.writeHead(200, { "Content-Type": mime });
     res.end(data);
   } catch {
@@ -818,6 +826,24 @@ async function handleRequest(req, res) {
     if (pathname.startsWith("/backend")) {
       res.writeHead(404);
       res.end("Not Found");
+      return;
+    }
+
+    // 10b. Dynamically generated SEO endpoints (sitemap.xml & robots.txt)
+    if (req.method === "GET" && pathname === "/sitemap.xml") {
+      const origin = resolveSiteOrigin(req);
+      setSecurityHeaders(res, false);
+      res.setHeader("Cache-Control", "public, max-age=3600");
+      res.writeHead(200, { "Content-Type": MIME_TYPES[".xml"] });
+      res.end(buildSitemapXml(origin));
+      return;
+    }
+    if (req.method === "GET" && pathname === "/robots.txt") {
+      const origin = resolveSiteOrigin(req);
+      setSecurityHeaders(res, false);
+      res.setHeader("Cache-Control", "public, max-age=3600");
+      res.writeHead(200, { "Content-Type": MIME_TYPES[".txt"] });
+      res.end(buildRobotsTxt(origin));
       return;
     }
 
