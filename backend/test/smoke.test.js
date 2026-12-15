@@ -53,6 +53,7 @@ test("Public pages, official logo, social links, and service areas load without 
 
   const indexHtml = await (await fetch(`${baseUrl}/`)).text();
   assert.ok(indexHtml.includes("Sahaaya Life Care | Personal Assistance &amp; Health Support"));
+  assert.ok(indexHtml.includes('<meta name="google-site-verification" content="9iFOgFT_XiiTFxKyq5AiLUrgtiRqLfG8DBGaTh-qGlU" />'));
   assert.ok(indexHtml.includes("assets/images/sahaaya-logo.jpg"));
   assert.ok(indexHtml.includes("A Helping Hand for Every Need."));
   assert.ok(indexHtml.includes("tel:+919946760819"));
